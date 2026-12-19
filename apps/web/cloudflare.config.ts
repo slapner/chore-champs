@@ -16,6 +16,9 @@ export default defineConfig({
     name: "chore-champs",
     entrypoint,
     compatibilityDate: "2026-12-16",
+    // Custom domain (Cloudflare manages the DNS record and certificate). With a domain set,
+    // the workers.dev URL is off, so this is the one canonical origin for the phone and the TV.
+    domains: ["chores.brianclapner.com"],
     observability: { enabled: true },
     assets: {
       notFoundHandling: "single-page-application",
