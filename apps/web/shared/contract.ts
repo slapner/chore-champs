@@ -87,6 +87,8 @@ export interface Device {
   name: string; // "Living room TV"
   createdAt: number;
   lastSeenAt: number | null;
+  /** True while the TV has a live socket open (GET /api/devices only). */
+  online?: boolean;
 }
 
 /** Full snapshot. Returned by GET /api/state and pushed over the live socket. */

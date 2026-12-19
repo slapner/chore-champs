@@ -1,122 +1,96 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { useEffect, type ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { api, errorMessage, setNeedsSetupHandler, setUnauthorizedHandler } from "./api/client";
+import { useLive } from "./api/live";
+import { lockApp, SESSION_KEY, SETUP_KEY, showSetup } from "./api/session";
+import { queryClient, useAppState } from "./api/state";
+import { ToastProvider } from "./components/Toast";
+import { ErrorPanel, Spinner, TabBar } from "./components/ui";
+import { AwardScreen } from "./screens/Award";
+import { ChoresScreen } from "./screens/Chores";
+import { HistoryScreen } from "./screens/History";
+import { HomeScreen } from "./screens/Home";
+import { KidEditScreen, KidsScreen } from "./screens/Kids";
+import { RewardsScreen } from "./screens/Rewards";
+import { SettingsScreen } from "./screens/Settings";
+import { SetupScreen } from "./screens/Setup";
+import { UnlockScreen } from "./screens/Unlock";
 
-function App() {
-  const [count, setCount] = useState(0)
-
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <QueryClientProvider client={queryClient}>
+      <ToastProvider>
+        <BrowserRouter>
+          <Boot />
+        </BrowserRouter>
+      </ToastProvider>
+    </QueryClientProvider>
+  );
 }
 
-export default App
+function Boot() {
+  useEffect(() => {
+    setUnauthorizedHandler(lockApp);
+    setNeedsSetupHandler(showSetup);
+    return () => {
+      setUnauthorizedHandler(null);
+      setNeedsSetupHandler(null);
+    };
+  }, []);
+
+  const setup = useQuery({
+    queryKey: SETUP_KEY,
+    queryFn: () => api<{ needsSetup: boolean }>("/setup"),
+    staleTime: Infinity,
+  });
+  const session = useQuery({
+    queryKey: SESSION_KEY,
+    queryFn: () => api<{ authed: boolean }>("/session"),
+    enabled: setup.data?.needsSetup === false,
+    staleTime: Infinity,
+  });
+
+  if (setup.isPending) return <Spinner />;
+  if (setup.isError) return <ErrorPanel message={errorMessage(setup.error)} onRetry={() => setup.refetch()} />;
+  if (setup.data.needsSetup) return <SetupScreen />;
+  if (session.isPending) return <Spinner />;
+  if (session.isError) return <ErrorPanel message={errorMessage(session.error)} onRetry={() => session.refetch()} />;
+  if (!session.data.authed) return <UnlockScreen />;
+  return <Shell />;
+}
+
+function Shell() {
+  useLive(true);
+  const state = useAppState();
+
+  if (state.isPending) return <Spinner />;
+  if (state.isError) return <ErrorPanel message={errorMessage(state.error)} onRetry={() => state.refetch()} />;
+
+  return (
+    <div className="shell">
+      <Routes>
+        <Route path="/" element={<WithTabs><HomeScreen /></WithTabs>} />
+        <Route path="/chores" element={<WithTabs><ChoresScreen /></WithTabs>} />
+        <Route path="/rewards" element={<WithTabs><RewardsScreen /></WithTabs>} />
+        <Route path="/history" element={<WithTabs><HistoryScreen /></WithTabs>} />
+        <Route path="/settings" element={<WithTabs><SettingsScreen /></WithTabs>} />
+        <Route path="/award" element={<AwardScreen />} />
+        <Route path="/award/:kidId" element={<AwardScreen />} />
+        <Route path="/kids" element={<KidsScreen />} />
+        <Route path="/kids/new" element={<KidEditScreen />} />
+        <Route path="/kids/:kidId" element={<KidEditScreen />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </div>
+  );
+}
+
+function WithTabs({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <main className="screen screen--tabs">{children}</main>
+      <TabBar />
+    </>
+  );
+}

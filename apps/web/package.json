@@ -8,7 +8,11 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "deploy": "cf deploy"
+    "deploy": "cf deploy",
+    "typecheck:worker": "tsc -p tsconfig.worker.json --noEmit",
+    "test:worker": "vitest run --config test/vitest.config.ts",
+    "db:migrate:local": "cf d1 migrations apply $npm_package_config_d1DatabaseId --local",
+    "db:migrate:remote": "cf d1 migrations apply $npm_package_config_d1DatabaseId"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",
@@ -31,5 +35,8 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
+  },
+  "config": {
+    "d1DatabaseId": "00000000-0000-4000-8000-000000000000"
   }
 }

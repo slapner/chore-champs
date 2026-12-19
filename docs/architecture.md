@@ -20,7 +20,7 @@
 | Part | Stack | Why |
 |---|---|---|
 | API | Cloudflare Worker, **Hono**, TypeScript, Zod validation | Tiny, fast, typed routes |
-| Data | **D1** (SQLite) via Drizzle ORM | Relational ledger, free tier is plenty |
+| Data | **D1** (SQLite), raw SQL migrations | Relational ledger, free tier is plenty |
 | Realtime | **Durable Object** per family with WebSocket Hibernation API | Phone write → DO broadcast → TV updates in <1s, idle costs ~nothing |
 | Phone app | **React 19 + Vite + TypeScript**, TanStack Query, installable PWA, served as Worker static assets | One deploy, same origin as API (no CORS) |
 | TV app | **Kotlin + Jetpack Compose for TV** (`androidx.tv:tv-material`), OkHttp WebSocket, Lottie/Compose animation for celebrations | Native D-pad focus, smooth animation, Leanback launcher listing |
