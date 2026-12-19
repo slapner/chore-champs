@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+*.local
+.DS_Store
+# Android
+.gradle/
+build/
+local.properties
+*.keystore
+*.jks

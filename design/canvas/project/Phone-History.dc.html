@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone — History</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14212B}a:hover{color:#000}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #FFFFFF; font-family: 'Nunito', system-ui, sans-serif; color: #14212B; padding: 20px 20px 0;">
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 40px;">
+    <h1 style="font-family: 'Baloo 2', system-ui, sans-serif; margin: 0; font-weight: 800; font-size: 30px; line-height: 36px;">History</h1>
+    <span style="font-size: 13px; font-weight: 700; color: #5A6B78;">Tap a row for actions</span>
+  </header>
+  <div role="radiogroup" aria-label="Filter by kid" style="display: flex; gap: 8px; margin-top: 14px;">
+    <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+      <button type="button" role="radio" aria-checked="{{f.on}}" onClick="{{f.pick}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid {{f.border}}; background: {{f.bg}}; color: {{f.ink}}; display: flex; align-items: center; gap: 8px; font-family: 'Nunito', system-ui, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer;"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{f.dot}}; display: {{f.dotDisplay}};"></span>{{f.label}}</button>
+    </sc-for>
+  </div>
+  <sc-if value="{{hasToday}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 18px; height: 22px;">
+      <h2 style="font-family: 'Baloo 2', system-ui, sans-serif; margin: 0; font-weight: 700; font-size: 18px; line-height: 22px;">Today</h2>
+      <span style="font-size: 13px; line-height: 18px; font-weight: 800; color: #5A6B78;">{{todayTotal}}</span>
+    </div>
+    <div style="margin-top: 8px; border-radius: 20px; border: 1px solid #E3EAEE; overflow: hidden;">
+      <sc-for list="{{today}}" as="e" hint-placeholder-count="3">
+        <div style="position: relative; height: 60px; border-top: {{e.divider}}; overflow: hidden;">
+          <sc-if value="{{e.swiped}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{e.undo}}" style="position: absolute; right: 0; top: 0; bottom: 0; width: 92px; border: none; background: #14212B; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: 'Nunito', system-ui, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+          </sc-if>
+          <button type="button" onClick="{{e.tap}}" aria-label="{{e.aria}}" style="position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transform: translateX({{e.shift}}); border: none; background: #FFFFFF; color: #14212B; padding: 0 16px; display: flex; align-items: center; gap: 12px; text-align: left; font-family: 'Nunito', system-ui, sans-serif; cursor: pointer; box-shadow: {{e.shadow}};">
+            <span style="width: 12px; height: 12px; border-radius: 50%; background: {{e.color}}; flex: none;"></span>
+            <span style="flex: 1; min-width: 0; opacity: {{e.dim}};">
+              <span style="display: block; font-size: 15px; line-height: 20px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{e.reason}}</span>
+              <span style="display: block; font-size: 13px; line-height: 18px; font-weight: 700; color: #5A6B78;">{{e.meta}}</span>
+            </span>
+            <span style="font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 20px; line-height: 24px; color: {{e.deltaColor}}; text-decoration: {{e.strike}};">{{e.delta}}</span>
+          </button>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasYesterday}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 18px; height: 22px;">
+      <h2 style="font-family: 'Baloo 2', system-ui, sans-serif; margin: 0; font-weight: 700; font-size: 18px; line-height: 22px;">Yesterday</h2>
+      <span style="font-size: 13px; line-height: 18px; font-weight: 800; color: #5A6B78;">{{yesterdayTotal}}</span>
+    </div>
+    <div style="margin-top: 8px; border-radius: 20px; border: 1px solid #E3EAEE; overflow: hidden;">
+      <sc-for list="{{yesterday}}" as="e" hint-placeholder-count="3">
+        <div style="position: relative; height: 60px; border-top: {{e.divider}}; overflow: hidden;">
+          <sc-if value="{{e.swiped}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{e.undo}}" style="position: absolute; right: 0; top: 0; bottom: 0; width: 92px; border: none; background: #14212B; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: 'Nunito', system-ui, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+          </sc-if>
+          <button type="button" onClick="{{e.tap}}" aria-label="{{e.aria}}" style="position: absolute; top: 0; bottom: 0; left: 0; width: 100%; transform: translateX({{e.shift}}); border: none; background: #FFFFFF; color: #14212B; padding: 0 16px; display: flex; align-items: center; gap: 12px; text-align: left; font-family: 'Nunito', system-ui, sans-serif; cursor: pointer; box-shadow: {{e.shadow}};">
+            <span style="width: 12px; height: 12px; border-radius: 50%; background: {{e.color}}; flex: none;"></span>
+            <span style="flex: 1; min-width: 0; opacity: {{e.dim}};">
+              <span style="display: block; font-size: 15px; line-height: 20px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{e.reason}}</span>
+              <span style="display: block; font-size: 13px; line-height: 18px; font-weight: 700; color: #5A6B78;">{{e.meta}}</span>
+            </span>
+            <span style="font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 20px; line-height: 24px; color: {{e.deltaColor}}; text-decoration: {{e.strike}};">{{e.delta}}</span>
+          </button>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+  <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; box-sizing: border-box; padding: 8px 6px 16px; background: #FFFFFF; border-top: 1px solid #E3EAEE; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));"><a href="Phone-Home.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6B78; font-size: 11px; font-weight: 800; line-height: 14px; border-radius: 14px;"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 30px; border-radius: 15px; background: transparent; color: #5A6B78;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</a><a href="Phone-Chores.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6B78; font-size: 11px; font-weight: 800; line-height: 14px; border-radius: 14px;"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 30px; border-radius: 15px; background: transparent; color: #5A6B78;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5 2.5-3M3.5 12l1.5 1.5 2.5-3M3.5 18l1.5 1.5 2.5-3"/></svg></span>Chores</a><a href="Phone-Rewards.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6B78; font-size: 11px; font-weight: 800; line-height: 14px; border-radius: 14px;"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 30px; border-radius: 15px; background: transparent; color: #5A6B78;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="5" rx="1.5"/><path d="M5 13v7h14v-7M12 8v12M12 8C10 4 6 4 6 6.5S12 8 12 8zm0 0c2-4 6-4 6-1.5S12 8 12 8z"/></svg></span>Rewards</a><a href="Phone-History.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #14212B; font-size: 11px; font-weight: 800; line-height: 14px; border-radius: 14px;"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 30px; border-radius: 15px; background: #14212B; color: #FFFFFF;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>History</a><a href="Phone-Settings.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #5A6B78; font-size: 11px; font-weight: 800; line-height: 14px; border-radius: 14px;"><span style="display: flex; align-items: center; justify-content: center; width: 52px; height: 30px; border-radius: 15px; background: transparent; color: #5A6B78;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>Settings</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  val(k, d) { const s = this.state || {}; return s[k] === undefined ? d : s[k]; }
+  renderVals() {
+    const C = { Milo: '#FF6B5B', June: '#FFC23C', Theo: '#3BB4EE' };
+    const all = [
+      { id: 'e1', day: 't', kid: 'June', reason: 'Empty dishwasher', delta: 20, time: '4:12 PM' },
+      { id: 'e2', day: 't', kid: 'Milo', reason: 'Feed the dog', delta: 15, time: '3:50 PM' },
+      { id: 'e3', day: 't', kid: 'Theo', reason: 'Not listening', delta: -10, time: '3:31 PM' },
+      { id: 'e4', day: 't', kid: 'Milo', reason: 'Homework done', delta: 30, time: '3:05 PM' },
+      { id: 'e5', day: 't', kid: 'June', reason: 'Make bed', delta: 10, time: '8:05 AM' },
+      { id: 'e6', day: 'y', kid: 'Milo', reason: 'Redeemed Movie night', delta: -300, time: '7:30 PM' },
+      { id: 'e7', day: 'y', kid: 'Theo', reason: 'Tidy room', delta: 25, time: '6:40 PM' },
+      { id: 'e8', day: 'y', kid: 'June', reason: 'Kind act', delta: 10, time: '5:15 PM' }
+    ];
+    const filter = this.val('filter', 'All');
+    const swiped = this.val('swiped', 'e3');
+    const undone = this.val('undone', {});
+    const fmt = n => (n > 0 ? '+' : '\u2212') + Math.abs(n).toLocaleString('en-US');
+    const shown = all.filter(e => filter === 'All' || e.kid === filter);
+    const mk = list => list.map((e, i) => {
+      const isUndone = !!undone[e.id];
+      const sw = swiped === e.id && !isUndone;
+      return {
+        reason: e.reason, color: C[e.kid], delta: fmt(e.delta),
+        meta: e.kid + ' \u00b7 ' + e.time + (isUndone ? ' \u00b7 Undone' : ''),
+        deltaColor: isUndone ? '#5A6B78' : (e.delta > 0 ? '#17804A' : '#C2392B'),
+        strike: isUndone ? 'line-through' : 'none', dim: isUndone ? '0.6' : '1',
+        divider: i ? '1px solid #E3EAEE' : 'none',
+        swiped: sw, shift: sw ? '-92px' : '0px',
+        shadow: sw ? '6px 0 12px rgba(20, 33, 43, 0.12)' : 'none',
+        aria: e.kid + ', ' + e.reason + ', ' + fmt(e.delta) + ', ' + e.time,
+        tap: () => this.setState({ swiped: sw ? null : e.id }),
+        undo: () => { const u = Object.assign({}, undone); u[e.id] = true; this.setState({ undone: u, swiped: null }); }
+      };
+    });
+    const sum = list => {
+      const t = list.filter(e => !undone[e.id]).reduce((a, e) => a + e.delta, 0);
+      return (t >= 0 ? '+' : '\u2212') + Math.abs(t).toLocaleString('en-US') + ' net';
+    };
+    const today = shown.filter(e => e.day === 't');
+    const yesterday = shown.filter(e => e.day === 'y');
+    const filters = ['All', 'Milo', 'June', 'Theo'].map(name => {
+      const on = filter === name;
+      const col = C[name];
+      return {
+        label: name, on: on ? 'true' : 'false',
+        bg: on ? (col || '#14212B') : '#FFFFFF',
+        border: on ? (col || '#14212B') : '#E3EAEE',
+        ink: on && !col ? '#FFFFFF' : '#14212B',
+        dot: col || 'transparent', dotDisplay: col ? 'block' : 'none',
+        pick: () => this.setState({ filter: name })
+      };
+    });
+    return {
+      filters: filters,
+      today: mk(today), yesterday: mk(yesterday),
+      hasToday: today.length > 0, hasYesterday: yesterday.length > 0,
+      todayTotal: sum(today), yesterdayTotal: sum(yesterday)
+    };
+  }
+}
+</script>
+</body>
+</html>

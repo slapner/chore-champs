@@ -1,0 +1,147 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-19T13:39:48Z"
+ },
+ "title": "Chore points mockups",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Phone-Unlock.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Phone \u00b7 PIN unlock"
+  },
+  "Phone-Home.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Phone \u00b7 Home",
+   "is_interactive": true
+  },
+  "Phone-Award.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Phone \u00b7 Award points",
+   "is_interactive": true
+  },
+  "Phone-Chores.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Phone \u00b7 Chore editor"
+  },
+  "Phone-Rewards.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Phone \u00b7 Rewards"
+  },
+  "Phone-History.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Phone \u00b7 History"
+  },
+  "Phone-Kid.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Phone \u00b7 Add / edit kid"
+  },
+  "Phone-Settings.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Phone \u00b7 Settings & pair TV"
+  },
+  "TV-Scoreboard.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 1920,
+   "h": 1080,
+   "title": "TV \u00b7 Scoreboard"
+  },
+  "TV-Celebration.dc.html": {
+   "x": 2000,
+   "y": 1264,
+   "w": 1920,
+   "h": 1080,
+   "title": "TV \u00b7 Celebration"
+  },
+  "TV-KidDetail.dc.html": {
+   "x": 4000,
+   "y": 1264,
+   "w": 1920,
+   "h": 1080,
+   "title": "TV \u00b7 Kid detail"
+  },
+  "TV-Rewards.dc.html": {
+   "x": 0,
+   "y": 2464,
+   "w": 1920,
+   "h": 1080,
+   "title": "TV \u00b7 Rewards board"
+  },
+  "TV-Pairing.dc.html": {
+   "x": 2000,
+   "y": 2464,
+   "w": 1920,
+   "h": 1080,
+   "title": "TV \u00b7 Pairing"
+  },
+  "TV-Offline.dc.html": {
+   "x": 4000,
+   "y": 2464,
+   "w": 1920,
+   "h": 1080,
+   "title": "TV \u00b7 Reconnecting"
+  }
+ },
+ "order": [
+  "Phone-Unlock.dc.html",
+  "Phone-Home.dc.html",
+  "Phone-Award.dc.html",
+  "Phone-Chores.dc.html",
+  "Phone-Rewards.dc.html",
+  "Phone-History.dc.html",
+  "Phone-Kid.dc.html",
+  "Phone-Settings.dc.html",
+  "TV-Scoreboard.dc.html",
+  "TV-Celebration.dc.html",
+  "TV-KidDetail.dc.html",
+  "TV-Rewards.dc.html",
+  "TV-Pairing.dc.html",
+  "TV-Offline.dc.html"
+ ],
+ "notes": {
+  "phoneTitle": {
+   "x": 0,
+   "y": -300,
+   "text": "Parent phone app",
+   "kind": "title1",
+   "maxW": 3680
+  },
+  "tvTitle": {
+   "x": 0,
+   "y": 964,
+   "text": "Google TV display",
+   "kind": "title1",
+   "maxW": 5840
+  }
+ },
+ "designSystems": []
+}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone — Award</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14212B}a:hover{color:#000}
+@keyframes pop{from{transform:translateY(12px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #FFFFFF; font-family: 'Nunito', system-ui, sans-serif; color: #14212B; padding: 8px 20px 20px;">
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 52px;">
+    <a href="Phone-Home.dc.html" aria-label="Back to home" style="width: 44px; height: 44px; border-radius: 50%; background: #F2F6F8; display: flex; align-items: center; justify-content: center; color: #14212B;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1 style="font-family: 'Baloo 2', system-ui, sans-serif; margin: 0; font-weight: 800; font-size: 22px; line-height: 28px;">Award points</h1>
+    <a href="Phone-History.dc.html" aria-label="History" style="width: 44px; height: 44px; border-radius: 50%; background: #F2F6F8; display: flex; align-items: center; justify-content: center; color: #14212B;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></a>
+  </header>
+  <div role="radiogroup" aria-label="Kid" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px;">
+    <sc-for list="{{kids}}" as="k" hint-placeholder-count="3">
+      <button type="button" role="radio" aria-checked="{{k.checked}}" onClick="{{k.pick}}" style="height: 52px; box-sizing: border-box; padding: 0 12px 0 6px; border-radius: 26px; border: 2px solid {{k.border}}; background: {{k.bg}}; color: #14212B; display: flex; align-items: center; gap: 6px; font-family: 'Nunito', system-ui, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer;">
+        <span style="width: 38px; height: 38px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none;"><sc-if value="{{k.isFox}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true" style="display: block;"><path d="M11 6L27 20L13 31Z" fill="#FF6B5B" stroke="#14212B" stroke-width="3" stroke-linejoin="round"/><path d="M53 6L37 20L51 31Z" fill="#FF6B5B" stroke="#14212B" stroke-width="3" stroke-linejoin="round"/><path d="M15 13L21 19L16 24Z" fill="#14212B"/><path d="M49 13L43 19L48 24Z" fill="#14212B"/><circle cx="32" cy="37" r="22" fill="#FF6B5B"/><path d="M11 39Q23 35 32 43Q41 35 53 39Q47 59 32 59Q17 59 11 39Z" fill="#FFFFFF"/><circle cx="32" cy="37" r="22" fill="none" stroke="#14212B" stroke-width="3"/><circle cx="24" cy="31" r="3" fill="#14212B"/><circle cx="40" cy="31" r="3" fill="#14212B"/><ellipse cx="32" cy="44" rx="4.5" ry="3.2" fill="#14212B"/></svg></sc-if><sc-if value="{{k.isOwl}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true" style="display: block;"><path d="M13 13L23 24L11 29Z" fill="#FFC23C" stroke="#14212B" stroke-width="3" stroke-linejoin="round"/><path d="M51 13L41 24L53 29Z" fill="#FFC23C" stroke="#14212B" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="37" r="22" fill="#FFC23C" stroke="#14212B" stroke-width="3"/><circle cx="23" cy="33" r="8.5" fill="#FFFFFF" stroke="#14212B" stroke-width="2.5"/><circle cx="41" cy="33" r="8.5" fill="#FFFFFF" stroke="#14212B" stroke-width="2.5"/><circle cx="24" cy="34" r="3.5" fill="#14212B"/><circle cx="40" cy="34" r="3.5" fill="#14212B"/><path d="M28 42H36L32 48Z" fill="#14212B" stroke="#14212B" stroke-width="2" stroke-linejoin="round"/><path d="M24 52Q32 56 40 52" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg></sc-if><sc-if value="{{k.isWhale}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true" style="display: block;"><path d="M32 15C31 9 26 6 21 8M32 15C33 9 38 6 43 8M32 15V9" fill="none" stroke="#14212B" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="38" r="22" fill="#3BB4EE"/><path d="M13 44Q32 54 51 44Q47 58 32 60Q17 58 13 44Z" fill="#FFFFFF"/><circle cx="32" cy="38" r="22" fill="none" stroke="#14212B" stroke-width="3"/><circle cx="24" cy="35" r="3" fill="#14212B"/><circle cx="40" cy="35" r="3" fill="#14212B"/><path d="M27 42Q32 46 37 42" fill="none" stroke="#14212B" stroke-width="2.5" stroke-linecap="round"/></svg></sc-if></span>{{k.name}}
+      </button>
+    </sc-for>
+  </div>
+  <p style="margin: 10px 0 0; font-size: 14px; line-height: 20px; font-weight: 700; color: #5A6B78;">{{balanceLine}}</p>
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 14px; height: 28px;">
+    <h2 style="margin: 0; font-size: 13px; line-height: 20px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #5A6B78;">Chores</h2>
+    <button type="button" onClick="{{clear}}" style="border: none; background: transparent; font-family: 'Nunito', system-ui, sans-serif; font-size: 14px; font-weight: 800; color: #14212B; padding: 4px 0 4px 12px; cursor: pointer;">Clear</button>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px;">
+    <sc-for list="{{chores}}" as="c" hint-placeholder-count="8">
+      <button type="button" onClick="{{c.tap}}" aria-label="{{c.label}}" style="height: 76px; box-sizing: border-box; padding: 10px 12px; border-radius: 20px; border: 2px solid {{c.border}}; background: {{c.bg}}; color: #14212B; text-align: left; display: flex; flex-direction: column; justify-content: space-between; font-family: 'Nunito', system-ui, sans-serif; cursor: pointer;">
+        <span style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+          <span style="width: 30px; height: 30px; border-radius: 10px; background: #FFFFFF; display: flex; align-items: center; justify-content: center;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"/></svg></span>
+          <span style="display: flex; align-items: center; gap: 6px;">
+            <sc-if value="{{c.picked}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 20px; font-weight: 800; background: #14212B; color: #FFFFFF; padding: 0 7px; border-radius: 10px;">{{c.count}}</span></sc-if>
+            <span style="font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 18px; line-height: 22px;">{{c.ptsLabel}}</span>
+          </span>
+        </span>
+        <span style="font-size: 14px; line-height: 18px; font-weight: 800; white-space: nowrap;">{{c.title}}</span>
+      </button>
+    </sc-for>
+  </div>
+  <h2 style="margin: 14px 0 0; font-size: 13px; line-height: 20px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #5A6B78;">Deductions</h2>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
+    <sc-for list="{{deducts}}" as="d" hint-placeholder-count="2">
+      <button type="button" onClick="{{d.tap}}" style="height: 44px; padding: 0 12px; border-radius: 22px; border: 2px solid {{d.border}}; background: {{d.bg}}; color: #14212B; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-family: 'Nunito', system-ui, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer;">{{d.title}}<span style="color: #C2392B;">{{d.ptsLabel}}</span><sc-if value="{{d.picked}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 20px; background: #14212B; color: #FFFFFF; padding: 0 7px; border-radius: 10px;">{{d.count}}</span></sc-if></button>
+    </sc-for>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 14px; height: 56px; box-sizing: border-box; padding: 0 6px 0 16px; border-radius: 20px; background: #F2F6F8;">
+    <div>
+      <div style="font-size: 15px; line-height: 20px; font-weight: 800;">Custom</div>
+      <div style="font-size: 12px; line-height: 16px; font-weight: 700; color: #5A6B78;">Bonus or fix-up, steps of 5</div>
+    </div>
+    <div style="display: flex; align-items: center;">
+      <button type="button" aria-label="Minus 5" onClick="{{minus}}" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #FFFFFF; color: #14212B; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span style="width: 56px; text-align: center; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 22px; line-height: 28px;">{{customLabel}}</span>
+      <button type="button" aria-label="Plus 5" onClick="{{plus}}" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #FFFFFF; color: #14212B; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+  </div>
+  <button type="button" onClick="{{confirm}}" style="margin-top: 14px; width: 100%; height: 60px; border-radius: 20px; border: none; background: {{confirmBg}}; color: {{confirmInk}}; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 21px; line-height: 1; cursor: pointer; box-shadow: 0 4px 0 rgba(20, 33, 43, 0.18);">{{confirmLabel}}</button>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ true }}">
+    <div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 96px; height: 60px; box-sizing: border-box; padding: 0 8px 0 12px; border-radius: 20px; background: #14212B; color: #FFFFFF; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 24px rgba(20, 33, 43, 0.25); animation: pop 0.25s ease-out;">
+      <span style="width: 36px; height: 36px; border-radius: 50%; background: {{toastColor}}; color: #14212B; display: flex; align-items: center; justify-content: center; flex: none;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span style="flex: 1; font-size: 15px; line-height: 20px; font-weight: 800;">{{toastText}}</span>
+      <button type="button" onClick="{{undo}}" style="height: 44px; padding: 0 14px; border-radius: 14px; border: none; background: #24323D; color: {{toastColor}}; font-family: 'Nunito', system-ui, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer;">Undo</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  val(k, d) { const s = this.state || {}; return s[k] === undefined ? d : s[k]; }
+  kidList() {
+    return [
+      { id: 'milo', name: 'Milo', kind: 'fox', color: '#FF6B5B', tint: '#FFE9E6', pts: 1240, week: 180 },
+      { id: 'june', name: 'June', kind: 'owl', color: '#FFC23C', tint: '#FFF4D6', pts: 1385, week: 215 },
+      { id: 'theo', name: 'Theo', kind: 'whale', color: '#3BB4EE', tint: '#E1F3FC', pts: 960, week: 120 }
+    ];
+  }
+  choreList() {
+    return [
+      { id: 'bed', title: 'Make bed', pts: 10, icon: 'M3 7v11M3 14h18M21 18v-5a3 3 0 0 0-3-3h-8v4M5.5 10.5h2.5a1 1 0 0 1 1 1v2.5' },
+      { id: 'dog', title: 'Feed the dog', pts: 15, icon: 'M6.5 9.5a1.5 2 0 1 1 3 0a1.5 2 0 1 1-3 0M14.5 9.5a1.5 2 0 1 1 3 0a1.5 2 0 1 1-3 0M3.5 13a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1-3 0M17.5 13a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1-3 0M12 13c-3 0-5 3-5 5a2 2 0 0 0 2 2c1 0 2-.6 3-.6s2 .6 3 .6a2 2 0 0 0 2-2c0-2-2-5-5-5z' },
+      { id: 'dish', title: 'Empty dishwasher', pts: 20, icon: 'M5 3h14v18H5zM5 8h14M8 5.5h.01M11 5.5h.01M12 11a4 4 0 1 0 0 8a4 4 0 1 0 0-8' },
+      { id: 'tidy', title: 'Tidy room', pts: 25, icon: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z' },
+      { id: 'hw', title: 'Homework done', pts: 30, icon: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 1 2-2h13v2M8 7h7' },
+      { id: 'trash', title: 'Take out trash', pts: 15, icon: 'M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6' },
+      { id: 'dinner', title: 'Help with dinner', pts: 25, icon: 'M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h2M20 10h2M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2' },
+      { id: 'kind', title: 'Kind act', pts: 10, icon: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' }
+    ];
+  }
+  deductList() {
+    return [
+      { id: 'listen', title: 'Not listening', pts: -10 },
+      { id: 'screen', title: 'Screen time over', pts: -15 }
+    ];
+  }
+  fmt(n) { return (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n).toLocaleString('en-US'); }
+  bump(id) {
+    const p = Object.assign({}, this.val('picks', { dog: 1, dish: 1 }));
+    p[id] = (p[id] || 0) + 1;
+    this.setState({ picks: p, toast: null });
+  }
+  renderVals() {
+    const kidId = this.val('kid', 'milo');
+    const all = this.kidList();
+    const kid = all.find(k => k.id === kidId) || all[0];
+    const picks = this.val('picks', { dog: 1, dish: 1 });
+    const custom = this.val('custom', 0);
+    const toast = this.val('toast', null);
+    let total = custom;
+    this.choreList().concat(this.deductList()).forEach(c => { total += (picks[c.id] || 0) * c.pts; });
+
+    const kids = all.map(k => ({
+      name: k.name, isFox: k.kind === 'fox', isOwl: k.kind === 'owl', isWhale: k.kind === 'whale',
+      checked: k.id === kid.id ? 'true' : 'false',
+      bg: k.id === kid.id ? k.color : '#F2F6F8',
+      border: k.id === kid.id ? k.color : '#F2F6F8',
+      pick: () => this.setState({ kid: k.id, toast: null })
+    }));
+    const chores = this.choreList().map(c => {
+      const n = picks[c.id] || 0;
+      return {
+        title: c.title, icon: c.icon, ptsLabel: this.fmt(c.pts),
+        picked: n > 0, count: '\u00d7' + n,
+        label: c.title + ', ' + this.fmt(c.pts) + ' points' + (n ? ', added ' + n : ''),
+        bg: n ? kid.tint : '#F2F6F8', border: n ? kid.color : '#F2F6F8',
+        tap: () => this.bump(c.id)
+      };
+    });
+    const deducts = this.deductList().map(d => {
+      const n = picks[d.id] || 0;
+      return {
+        title: d.title, ptsLabel: this.fmt(d.pts), picked: n > 0, count: '\u00d7' + n,
+        bg: n ? '#FFE9E6' : '#FFFFFF', border: n ? '#C2392B' : '#E3EAEE',
+        tap: () => this.bump(d.id)
+      };
+    });
+
+    let confirmLabel = 'Tap chores to add points';
+    let confirmBg = '#E3EAEE';
+    let confirmInk = '#5A6B78';
+    if (total > 0) { confirmLabel = 'Award ' + this.fmt(total) + ' to ' + kid.name; confirmBg = kid.color; confirmInk = '#14212B'; }
+    if (total < 0) { confirmLabel = 'Deduct ' + this.fmt(total) + ' from ' + kid.name; confirmBg = '#14212B'; confirmInk = '#FFFFFF'; }
+
+    return {
+      kids: kids, chores: chores, deducts: deducts,
+      balanceLine: kid.name + ' has ' + kid.pts.toLocaleString('en-US') + ' pts \u00b7 +' + kid.week + ' this week',
+      customLabel: this.fmt(custom) || '0',
+      minus: () => this.setState({ custom: custom - 5, toast: null }),
+      plus: () => this.setState({ custom: custom + 5, toast: null }),
+      clear: () => this.setState({ picks: {}, custom: 0, toast: null }),
+      confirmLabel: confirmLabel, confirmBg: confirmBg, confirmInk: confirmInk,
+      confirm: () => {
+        if (!total) return;
+        this.setState({
+          toast: { text: this.fmt(total) + (total > 0 ? ' to ' : ' from ') + kid.name + '!', color: kid.color },
+          prev: { picks: picks, custom: custom }, picks: {}, custom: 0
+        });
+      },
+      hasToast: !!toast,
+      toastText: toast ? toast.text : '',
+      toastColor: toast ? toast.color : kid.color,
+      undo: () => {
+        const prev = this.val('prev', null);
+        this.setState({ toast: null, picks: prev ? prev.picks : picks, custom: prev ? prev.custom : custom });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

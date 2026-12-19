@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone — Chores</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14212B}a:hover{color:#000}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #FFFFFF; font-family: 'Nunito', system-ui, sans-serif; color: #14212B; padding: 20px 20px 0;">
+  <header style="display: flex; align-items: center; justify-content: space-between;">
+    <div>
+      <h1 style="font-family: 'Baloo 2', system-ui, sans-serif; margin: 0; font-weight: 800; font-size: 30px; line-height: 36px;">Chores</h1>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; color: #5A6B78;">8 earn · 2 deduct</p>
+    </div>
+    <button type="button" style="height: 44px; padding: 0 16px 0 12px; border-radius: 16px; border: none; background: #14212B; color: #FFFFFF; display: flex; align-items: center; gap: 6px; font-family: 'Nunito', system-ui, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add chore</button>
+  </header>
+  <h2 style="margin: 18px 0 8px; font-size: 13px; line-height: 18px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #5A6B78;">Earn points</h2>
+  <div style="border-radius: 22px; background: #F2F6F8; padding: 0 14px; height: 560px; overflow: hidden;">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+      <div style="display: flex; align-items: center; gap: 12px; height: 64px; border-top: {{r.divider}};">
+        <span style="width: 42px; height: 42px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none; color: #14212B;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"/></svg></span>
+        <div style="flex: 1; min-width: 0; opacity: {{r.dim}};">
+          <div style="font-size: 16px; line-height: 20px; font-weight: 800;">{{r.title}}</div>
+          <div style="font-size: 13px; line-height: 18px; font-weight: 700; color: #5A6B78;">{{r.pts}}</div>
+        </div>
+        <button type="button" role="switch" aria-checked="{{r.on}}" aria-label="{{r.switchLabel}}" onClick="{{r.toggle}}" style="width: 52px; height: 44px; border: none; background: transparent; padding: 0; display: flex; align-items: center; cursor: pointer;">
+          <span style="width: 52px; height: 30px; box-sizing: border-box; border-radius: 15px; background: {{r.track}}; padding: 3px; display: flex; justify-content: {{r.knobSide}};"><span style="width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF;"></span></span>
+        </button>
+      </div>
+    </sc-for>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(20, 33, 43, 0.45);"></div>
+  <section role="dialog" aria-label="Edit chore" style="position: absolute; left: 0; right: 0; bottom: 0; height: 432px; box-sizing: border-box; padding: 10px 20px 24px; border-radius: 28px 28px 0 0; background: #FFFFFF; box-shadow: 0 -8px 30px rgba(20, 33, 43, 0.2);">
+    <div style="width: 40px; height: 4px; border-radius: 2px; background: #D5DEE3; margin: 0 auto;"></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px; height: 44px;">
+      <h2 style="font-family: 'Baloo 2', system-ui, sans-serif; margin: 0; font-weight: 800; font-size: 22px; line-height: 28px;">Edit chore</h2>
+      <a href="Phone-Chores.dc.html" aria-label="Close" style="width: 44px; height: 44px; border-radius: 50%; background: #F2F6F8; display: flex; align-items: center; justify-content: center; color: #14212B;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    </div>
+    <label for="chore-title" style="display: block; margin-top: 12px; font-size: 13px; line-height: 18px; font-weight: 800; color: #5A6B78;">Title</label>
+    <input id="chore-title" type="text" value="Tidy room" style="display: block; width: 100%; box-sizing: border-box; height: 52px; margin-top: 6px; padding: 0 16px; border-radius: 16px; border: 2px solid #14212B; background: #FFFFFF; font-family: 'Nunito', system-ui, sans-serif; font-size: 17px; font-weight: 800; color: #14212B;">
+    <div style="margin-top: 14px; font-size: 13px; line-height: 18px; font-weight: 800; color: #5A6B78;">Icon</div>
+    <div role="radiogroup" aria-label="Icon" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 6px;">
+      <sc-for list="{{iconChoices}}" as="ic" hint-placeholder-count="6">
+        <button type="button" role="radio" aria-checked="{{ic.on}}" aria-label="{{ic.name}}" onClick="{{ic.pick}}" style="height: 46px; border-radius: 14px; border: 2px solid {{ic.border}}; background: {{ic.bg}}; color: #14212B; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ic.d}}"/></svg></button>
+      </sc-for>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px;">
+      <div>
+        <div style="font-size: 13px; line-height: 18px; font-weight: 800; color: #5A6B78;">Points</div>
+        <div style="display: flex; align-items: center; justify-content: space-between; height: 52px; margin-top: 6px; padding: 0 4px; border-radius: 16px; background: #F2F6F8;">
+          <button type="button" aria-label="Minus 5 points" onClick="{{minus}}" style="width: 44px; height: 44px; border-radius: 12px; border: none; background: #FFFFFF; color: #14212B; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <span style="font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 22px; line-height: 28px; color: {{ptsColor}};">{{ptsLabel}}</span>
+          <button type="button" aria-label="Plus 5 points" onClick="{{plus}}" style="width: 44px; height: 44px; border-radius: 12px; border: none; background: #FFFFFF; color: #14212B; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </div>
+      <div>
+        <div style="font-size: 13px; line-height: 18px; font-weight: 800; color: #5A6B78;">Type</div>
+        <div role="radiogroup" aria-label="Type" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: 52px; margin-top: 6px; padding: 4px; box-sizing: border-box; border-radius: 16px; background: #F2F6F8;">
+          <button type="button" role="radio" aria-checked="{{earnOn}}" onClick="{{setEarn}}" style="border: none; border-radius: 12px; background: {{earnBg}}; color: {{earnInk}}; font-family: 'Nunito', system-ui, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer;">Earn</button>
+          <button type="button" role="radio" aria-checked="{{deductOn}}" onClick="{{setDeduct}}" style="border: none; border-radius: 12px; background: {{deductBg}}; color: {{deductInk}}; font-family: 'Nunito', system-ui, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer;">Deduct</button>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 12px; margin-top: 20px;">
+      <button type="button" style="height: 52px; padding: 0 18px; border-radius: 16px; border: 2px solid #E3EAEE; background: #FFFFFF; color: #C2392B; font-family: 'Nunito', system-ui, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer;">Delete</button>
+      <button type="button" style="flex: 1; height: 52px; border-radius: 16px; border: none; background: #14212B; color: #FFFFFF; font-family: 'Baloo 2', system-ui, sans-serif; font-size: 19px; font-weight: 800; cursor: pointer;">Save chore</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  val(k, d) { const s = this.state || {}; return s[k] === undefined ? d : s[k]; }
+  icons() {
+    return {
+      bed: 'M3 7v11M3 14h18M21 18v-5a3 3 0 0 0-3-3h-8v4M5.5 10.5h2.5a1 1 0 0 1 1 1v2.5',
+      dog: 'M6.5 9.5a1.5 2 0 1 1 3 0a1.5 2 0 1 1-3 0M14.5 9.5a1.5 2 0 1 1 3 0a1.5 2 0 1 1-3 0M3.5 13a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1-3 0M17.5 13a1.5 1.5 0 1 1 3 0a1.5 1.5 0 1 1-3 0M12 13c-3 0-5 3-5 5a2 2 0 0 0 2 2c1 0 2-.6 3-.6s2 .6 3 .6a2 2 0 0 0 2-2c0-2-2-5-5-5z',
+      dish: 'M5 3h14v18H5zM5 8h14M8 5.5h.01M11 5.5h.01M12 11a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
+      tidy: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
+      hw: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 1 2-2h13v2M8 7h7',
+      trash: 'M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6',
+      dinner: 'M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h2M20 10h2M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2',
+      kind: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'
+    };
+  }
+  renderVals() {
+    const I = this.icons();
+    const base = [
+      ['bed', 'Make bed', 10], ['dog', 'Feed the dog', 15], ['dish', 'Empty dishwasher', 20], ['tidy', 'Tidy room', 25],
+      ['hw', 'Homework done', 30], ['trash', 'Take out trash', 15], ['dinner', 'Help with dinner', 25], ['kind', 'Kind act', 10]
+    ];
+    const off = this.val('off', { dinner: true });
+    const rows = base.map((c, i) => {
+      const on = !off[c[0]];
+      return {
+        title: c[1], icon: I[c[0]], pts: '+' + c[2] + ' pts' + (on ? '' : ' \u00b7 hidden'),
+        on: on ? 'true' : 'false', switchLabel: c[1] + ' active',
+        track: on ? '#14212B' : '#C9D3D9', knobSide: on ? 'flex-end' : 'flex-start', dim: on ? '1' : '0.55',
+        divider: i ? '1px solid #E3EAEE' : 'none',
+        toggle: () => { const o = Object.assign({}, off); o[c[0]] = on; this.setState({ off: o }); }
+      };
+    });
+    const icon = this.val('icon', 'tidy');
+    const iconChoices = ['tidy', 'bed', 'dish', 'trash', 'hw', 'kind'].map(k => ({
+      d: I[k], name: k, on: k === icon ? 'true' : 'false',
+      bg: k === icon ? '#E1F3FC' : '#F2F6F8', border: k === icon ? '#14212B' : '#F2F6F8',
+      pick: () => this.setState({ icon: k })
+    }));
+    const pts = this.val('pts', 25);
+    const kind = this.val('kind', 'earn');
+    const earn = kind === 'earn';
+    return {
+      rows: rows, iconChoices: iconChoices,
+      ptsLabel: (earn ? '+' : '\u2212') + pts, ptsColor: earn ? '#17804A' : '#C2392B',
+      minus: () => this.setState({ pts: Math.max(5, pts - 5) }),
+      plus: () => this.setState({ pts: pts + 5 }),
+      earnOn: earn ? 'true' : 'false', deductOn: earn ? 'false' : 'true',
+      earnBg: earn ? '#FFFFFF' : 'transparent', earnInk: earn ? '#14212B' : '#5A6B78',
+      deductBg: earn ? 'transparent' : '#FFFFFF', deductInk: earn ? '#5A6B78' : '#14212B',
+      setEarn: () => this.setState({ kind: 'earn' }),
+      setDeduct: () => this.setState({ kind: 'deduct' })
+    };
+  }
+}
+</script>
+</body>
+</html>

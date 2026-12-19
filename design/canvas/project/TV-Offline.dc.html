@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TV Offline</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14212B}a:hover{color:#000}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;position:relative;font-family:'Nunito',system-ui,sans-serif;background:#0F3B47;color:#FFFFFF;display:flex;flex-direction:column;gap:32px;padding:54px 96px;"><header style="position:relative;flex:none;height:100px;display:flex;align-items:center;justify-content:space-between;"><div style="display:flex;align-items:center;gap:16px;"><svg viewBox="0 0 200 200" width="64" height="64" aria-hidden="true"><path d="M100 20 L127 72.8 L185.6 82.2 L143.7 124.2 L152.9 182.8 L100 156 L47.1 182.8 L56.3 124.2 L14.4 82.2 L73 72.8 Z" fill="#FFC23C" stroke="#FFC23C" stroke-width="16" stroke-linejoin="round"></path></svg><span style="font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:64px;line-height:1;color:#FFFFFF;letter-spacing:-0.5px;">Chore Champs</span></div><div style="display:flex;align-items:center;gap:24px;"><span style="font-size:28px;line-height:36px;font-weight:700;color:#BFE3EA;border:3px solid rgba(191,227,234,.45);border-radius:999px;padding:4px 20px;">Sample family</span><div style="display:flex;align-items:center;gap:14px;background:#164C5B;border-radius:999px;padding:14px 30px;box-shadow:0 8px 0 rgba(0,0,0,.25);"><svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#FFC23C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a28 28 0 0 1 36 0M12 25a19 19 0 0 1 24 0M18 32a10 10 0 0 1 12 0M8 8l32 32"></path><circle cx="24" cy="39" r="1.5"></circle></svg><span style="font-size:32px;line-height:40px;font-weight:700;color:#BFE3EA;">Last updated</span><span style="font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:40px;line-height:40px;">{{lastUpdated}}</span></div></div></header><div style="position:relative;flex:none;height:618px;"><main style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;height:618px;"><sc-for list="{{kids}}" as="kid" hint-placeholder-count="3"><a href="TV-KidDetail.dc.html" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 40px;box-sizing:border-box;height:618px;background:#164C5B;border-radius:44px;box-shadow:0 10px 0 rgba(0,0,0,.25);text-decoration:none;color:#FFFFFF;"><span style="position:absolute;left:28px;top:28px;width:76px;height:76px;border-radius:50%;background:{{kid.color}};color:#14212B;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:40px;line-height:1;box-shadow:0 6px 0 rgba(0,0,0,.25);">{{kid.rank}}</span><sc-if value="{{kid.leader}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;top:6px;left:calc(50% + 34px);transform:rotate(16deg);z-index:2;"><svg viewBox="0 0 110 84" width="110" height="84" aria-hidden="true"><path d="M10 66 L6 20 L32 40 L55 8 L78 40 L104 20 L100 66 Z" fill="#FFC23C" stroke="#14212B" stroke-width="6" stroke-linejoin="round"></path><rect x="10" y="62" width="90" height="14" rx="7" fill="#FFC23C" stroke="#14212B" stroke-width="6"></rect><circle cx="55" cy="44" r="7" fill="#FFFFFF"></circle></svg></span></sc-if><div style="flex:none;width:160px;height:160px;border-radius:50%;background:#0F3B47;display:flex;align-items:center;justify-content:center;"><div style="display:flex;"><sc-if value="{{kid.isFox}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 200 200" width="144" height="144" aria-hidden="true"><path d="M30 80 L46 10 L92 46 Z" fill="#FF6B5B" stroke="#FF6B5B" stroke-width="10" stroke-linejoin="round"></path><path d="M170 80 L154 10 L108 46 Z" fill="#FF6B5B" stroke="#FF6B5B" stroke-width="10" stroke-linejoin="round"></path><path d="M48 60 L52 30 L76 48 Z" fill="#14212B" stroke="#14212B" stroke-width="6" stroke-linejoin="round"></path><path d="M152 60 L148 30 L124 48 Z" fill="#14212B" stroke="#14212B" stroke-width="6" stroke-linejoin="round"></path><circle cx="100" cy="112" r="70" fill="#FF6B5B"></circle><path d="M38 120 Q70 118 100 140 Q130 118 162 120 Q156 178 100 182 Q44 178 38 120 Z" fill="#FFFFFF"></path><circle cx="62" cy="152" r="9" fill="#FF6B5B" opacity=".45"></circle><circle cx="138" cy="152" r="9" fill="#FF6B5B" opacity=".45"></circle><circle cx="74" cy="104" r="11" fill="#14212B"></circle><circle cx="126" cy="104" r="11" fill="#14212B"></circle><circle cx="78" cy="100" r="4" fill="#FFFFFF"></circle><circle cx="130" cy="100" r="4" fill="#FFFFFF"></circle><ellipse cx="100" cy="139" rx="10" ry="7" fill="#14212B"></ellipse><path d="M90 153 Q100 162 110 153" fill="none" stroke="#14212B" stroke-width="5" stroke-linecap="round"></path></svg></sc-if><sc-if value="{{kid.isOwl}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 200 200" width="144" height="144" aria-hidden="true"><path d="M50 78 L32 26 L60 46 L70 22 L90 54 Z" fill="#FFC23C" stroke="#FFC23C" stroke-width="8" stroke-linejoin="round"></path><path d="M150 78 L168 26 L140 46 L130 22 L110 54 Z" fill="#FFC23C" stroke="#FFC23C" stroke-width="8" stroke-linejoin="round"></path><circle cx="100" cy="114" r="70" fill="#FFC23C"></circle><ellipse cx="100" cy="160" rx="38" ry="20" fill="#FFFFFF"></ellipse><path d="M82 158 q6 6 12 0 M106 158 q6 6 12 0 M94 168 q6 6 12 0" fill="none" stroke="#FFC23C" stroke-width="4" stroke-linecap="round"></path><circle cx="70" cy="104" r="28" fill="#FFFFFF"></circle><circle cx="130" cy="104" r="28" fill="#FFFFFF"></circle><circle cx="73" cy="107" r="14" fill="#14212B"></circle><circle cx="127" cy="107" r="14" fill="#14212B"></circle><circle cx="78" cy="101" r="5" fill="#FFFFFF"></circle><circle cx="132" cy="101" r="5" fill="#FFFFFF"></circle><path d="M90 130 L110 130 L100 146 Z" fill="#14212B" stroke="#14212B" stroke-width="4" stroke-linejoin="round"></path><path d="M38 126 Q42 152 62 168 M162 126 Q158 152 138 168" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".7"></path><circle cx="44" cy="106" r="7" fill="#FFFFFF" opacity=".45"></circle><circle cx="156" cy="106" r="7" fill="#FFFFFF" opacity=".45"></circle></svg></sc-if><sc-if value="{{kid.isWhale}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 200 200" width="144" height="144" aria-hidden="true"><path d="M100 46 C100 32 92 24 80 22 M100 46 C100 32 108 24 120 22 M100 46 L100 14" fill="none" stroke="#3BB4EE" stroke-width="8" stroke-linecap="round"></path><path d="M38 126 Q10 120 12 96 Q30 108 46 112 Z" fill="#3BB4EE" stroke="#3BB4EE" stroke-width="6" stroke-linejoin="round"></path><path d="M162 126 Q190 120 188 96 Q170 108 154 112 Z" fill="#3BB4EE" stroke="#3BB4EE" stroke-width="6" stroke-linejoin="round"></path><circle cx="100" cy="118" r="68" fill="#3BB4EE"></circle><path d="M40 146 Q100 132 160 146 Q148 184 100 186 Q52 184 40 146 Z" fill="#FFFFFF"></path><path d="M78 162 L122 162 M84 174 L116 174" stroke="#3BB4EE" stroke-width="4" stroke-linecap="round" opacity=".55"></path><circle cx="74" cy="108" r="11" fill="#14212B"></circle><circle cx="126" cy="108" r="11" fill="#14212B"></circle><circle cx="78" cy="104" r="4" fill="#FFFFFF"></circle><circle cx="130" cy="104" r="4" fill="#FFFFFF"></circle><path d="M86 126 Q100 138 114 126" fill="none" stroke="#14212B" stroke-width="5" stroke-linecap="round"></path><circle cx="56" cy="128" r="9" fill="#FFFFFF" opacity=".45"></circle><circle cx="144" cy="128" r="9" fill="#FFFFFF" opacity=".45"></circle></svg></sc-if></div></div><div style="font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:60px;line-height:68px;">{{kid.name}}</div><div style="font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:124px;line-height:124px;letter-spacing:-2px;">{{kid.points}}</div><div style="font-size:30px;line-height:36px;font-weight:800;color:#14212B;background:{{kid.color}};border-radius:999px;padding:4px 22px;">{{kid.weeklyText}}</div><div style="align-self:stretch;display:flex;flex-direction:column;gap:8px;"><div style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:30px;line-height:36px;font-weight:700;color:#BFE3EA;"><svg viewBox="0 0 48 48" width="32" height="32" fill="none" stroke="#BFE3EA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="20" width="32" height="20" rx="3"></rect><path d="M6 14h36v6H6zM24 14v26M24 14c-4-8-12-6-10 0M24 14c4-8 12-6 10 0"></path></svg><span>{{kid.goalText}}</span></div><div style="height:28px;border-radius:999px;background:#0F3B47;overflow:hidden;"><div style="height:28px;width:{{kid.pct}}%;border-radius:999px;background:{{kid.color}};"></div></div></div></a></sc-for></main><div aria-hidden="true" style="position:absolute;left:-12px;right:-12px;top:-12px;bottom:-12px;border-radius:52px;background:rgba(15,59,71,.3);"></div></div><section role="status" style="position:relative;flex:none;height:190px;box-sizing:border-box;display:flex;align-items:center;gap:36px;padding:20px 48px 20px 24px;background:#FFFFFF;color:#14212B;border-radius:48px;box-shadow:0 10px 0 rgba(0,0,0,.25);"><div style="flex:none;width:150px;height:150px;border-radius:50%;background:#0F3B47;display:flex;align-items:center;justify-content:center;"><div style="display:flex;animation:sway 3s ease-in-out infinite;"><svg viewBox="0 0 200 200" width="118" height="118" aria-hidden="true"><path d="M100 20 L127 72.8 L185.6 82.2 L143.7 124.2 L152.9 182.8 L100 156 L47.1 182.8 L56.3 124.2 L14.4 82.2 L73 72.8 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="16" stroke-linejoin="round"></path><circle cx="76" cy="124" r="7" fill="#FF6B5B" opacity=".5"></circle><circle cx="124" cy="124" r="7" fill="#FF6B5B" opacity=".5"></circle><circle cx="84" cy="108" r="9" fill="#14212B"></circle><circle cx="116" cy="108" r="9" fill="#14212B"></circle><circle cx="87" cy="105" r="3" fill="#FFFFFF"></circle><circle cx="119" cy="105" r="3" fill="#FFFFFF"></circle><path d="M88 126 Q100 137 112 126" fill="none" stroke="#14212B" stroke-width="5" stroke-linecap="round"></path></svg></div></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;"><div style="font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:64px;line-height:68px;">Reconnecting…</div><div style="font-size:32px;line-height:40px;font-weight:700;color:#5A6B78;">Your points are safe. We’ll catch up the moment the Wi-Fi is back.</div></div><div style="flex:none;display:flex;gap:18px;align-items:center;"><span style="width:30px;height:30px;border-radius:50%;background:#FF6B5B;animation:hop 1.2s ease-in-out 0s infinite;"></span><span style="width:30px;height:30px;border-radius:50%;background:#FFC23C;animation:hop 1.2s ease-in-out 0.2s infinite;"></span><span style="width:30px;height:30px;border-radius:50%;background:#3BB4EE;animation:hop 1.2s ease-in-out 0.4s infinite;"></span></div></section></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+
+    const kids = [
+      { id: 'milo', name: 'Milo', avatar: 'fox', color: '#FF6B5B', balance: 1240, weekly: 180 },
+      { id: 'june', name: 'June', avatar: 'owl', color: '#FFC23C', balance: 1385, weekly: 215 },
+      { id: 'theo', name: 'Theo', avatar: 'whale', color: '#3BB4EE', balance: 960, weekly: 120 }
+    ];
+    const rewards = [
+      { title: 'Pick movie night film', cost: 300, icon: 'film' },
+      { title: 'Extra 30 min screen time', cost: 400, icon: 'screen' },
+      { title: 'Ice cream trip', cost: 600, icon: 'icecream' },
+      { title: 'Stay up late', cost: 750, icon: 'moon' },
+      { title: 'New Lego set', cost: 2000, icon: 'lego' }
+    ];
+    const fmt = (n) => n.toLocaleString('en-US');
+    const nextGoal = (k) => rewards.find((r) => r.cost > k.balance) || rewards[rewards.length - 1];
+    const decorate = (k) => {
+      const g = nextGoal(k);
+      return Object.assign({}, k, {
+        isFox: k.avatar === 'fox', isOwl: k.avatar === 'owl', isWhale: k.avatar === 'whale',
+        points: fmt(k.balance), weeklyText: '+' + k.weekly + ' this week',
+        goalText: fmt(Math.max(g.cost - k.balance, 0)) + ' to ' + g.title,
+        pct: Math.min(100, Math.round((k.balance / g.cost) * 100))
+      });
+    };
+
+    const order = ['milo', 'june', 'theo'];
+    const ranked = kids.slice().sort((a, b) => b.balance - a.balance).map((k) => k.id);
+    const delays = { milo: '0s', june: '0.7s', theo: '1.4s' };
+    const board = order.map((id) => kids.find((k) => k.id === id)).map((k) => Object.assign(decorate(k), {
+      rank: '#' + (ranked.indexOf(k.id) + 1), leader: ranked[0] === k.id, delay: delays[k.id]
+    }));
+    const pos = (c) => 'background:' + c + ';color:#14212B;';
+    const neg = 'background:#0F3B47;color:#BFE3EA;';
+    const feed = [
+      { color: '#FFC23C', text: 'June emptied the dishwasher', delta: '+20', chip: pos('#FFC23C'), time: '4:12 PM' },
+      { color: '#FF6B5B', text: 'Milo fed the dog', delta: '+15', chip: pos('#FF6B5B'), time: '3:50 PM' },
+      { color: '#3BB4EE', text: 'Theo \u00b7 Not listening', delta: '\u221210', chip: neg, time: '3:31 PM' },
+      { color: '#FF6B5B', text: 'Milo redeemed Movie night', delta: '\u2212300', chip: neg, time: 'Yesterday' }
+    ];
+    return { kids: board, feed: feed, day: 'Saturday', time: '4:15 PM', lastUpdated: '4:12 PM' };
+  }
+}
+</script>
+</body>
+</html>

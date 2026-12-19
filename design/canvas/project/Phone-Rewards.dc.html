@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone — Rewards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#14212B}a:hover{color:#000}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #FFFFFF; font-family: 'Nunito', system-ui, sans-serif; color: #14212B; padding: 20px 20px 0;">
+  <header style="display: flex; align-items: center; justify-content: space-between;">
+    <div>
+      <h1 style="font-family: 'Baloo 2', system-ui, sans-serif; margin: 0; font-weight: 800; font-size: 30px; line-height: 36px;">Rewards</h1>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; color: #5A6B78;">What points can buy</p>
+    </div>
+    <button type="button" style="height: 44px; padding: 0 16px 0 12px; border-radius: 16px; border: none; background: #14212B; color: #FFFFFF; display: flex; align-items: center; gap: 6px; font-family: 'Nunito', system-ui, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add reward</button>
+  </header>
+  <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
+    <sc-for list="{{rewards}}" as="rw" hint-placeholder-count="5">
+      <div style="padding: 14px 16px; border-radius: 22px; background: #F2F6F8;">
+        <div style="display: flex; align-items: center; gap: 12px; height: 44px;">
+          <span style="width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none; color: #14212B;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{rw.icon}}"/></svg></span>
+          <span style="flex: 1; min-width: 0; font-size: 16px; line-height: 20px; font-weight: 800;">{{rw.title}}</span>
+          <span style="font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: 19px; line-height: 24px; white-space: nowrap;">{{rw.cost}}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px;">
+          <sc-for list="{{rw.kids}}" as="p" hint-placeholder-count="3">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; font-weight: 800;"><span>{{p.name}}</span><span style="color: {{p.statusColor}};">{{p.status}}</span></div>
+              <div role="progressbar" aria-label="{{p.aria}}" aria-valuenow="{{p.pct}}" aria-valuemin="0" aria-valuemax="100" style="height: 8px; margin-top: 4px; border-radius: 4px; background: #DCE4E9; overflow: hidden;"><div style="height: 8px; width: {{p.pct}}%; border-radius: 4px; background: {{p.color}};"></div></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(20, 33, 43, 0.45);"></div>
+  <section role="dialog" aria-label="Redeem for June" style="position: absolute; left: 0; right: 0; bottom: 0; height: 376px; box-sizing: border-box; padding: 10px 20px 28px; border-radius: 28px 28px 0 0; background: #FFFFFF; box-shadow: 0 -8px 30px rgba(20, 33, 43, 0.2);">
+    <div style="width: 40px; height: 4px; border-radius: 2px; background: #D5DEE3; margin: 0 auto;"></div>
+    <div style="display: flex; align-items: center; gap: 14px; margin-top: 18px;">
+      <div style="width: 68px; height: 68px; border-radius: 50%; background: #FFF4D6; border: 2px solid #FFC23C; display: flex; align-items: center; justify-content: center; flex: none;"><svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" style="display: block;"><path d="M13 13L23 24L11 29Z" fill="#FFC23C" stroke="#14212B" stroke-width="3" stroke-linejoin="round"/><path d="M51 13L41 24L53 29Z" fill="#FFC23C" stroke="#14212B" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="37" r="22" fill="#FFC23C" stroke="#14212B" stroke-width="3"/><circle cx="23" cy="33" r="8.5" fill="#FFFFFF" stroke="#14212B" stroke-width="2.5"/><circle cx="41" cy="33" r="8.5" fill="#FFFFFF" stroke="#14212B" stroke-width="2.5"/><circle cx="24" cy="34" r="3.5" fill="#14212B"/><circle cx="40" cy="34" r="3.5" fill="#14212B"/><path d="M28 42H36L32 48Z" fill="#14212B" stroke="#14212B" stroke-width="2" stroke-linejoin="round"/><path d="M24 52Q32 56 40 52" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <div>
+        <h2 style="font-family: 'Baloo 2', system-ui, sans-serif; margin: 0; font-weight: 800; font-size: 26px; line-height: 32px;">Redeem for June</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 700; color: #5A6B78;">Ice cream trip</p>
+      </div>
+    </div>
+    <div style="margin-top: 16px; padding: 12px 16px; border-radius: 18px; background: #FFF4D6; font-size: 15px; line-height: 26px; font-weight: 700;">
+      <div style="display: flex; justify-content: space-between;"><span>June’s balance</span><span style="font-weight: 800;">1,385</span></div>
+      <div style="display: flex; justify-content: space-between;"><span>Ice cream trip</span><span style="font-weight: 800; color: #C2392B;">−600</span></div>
+      <div style="height: 2px; background: #F5DC9A; margin: 6px 0;"></div>
+      <div style="display: flex; justify-content: space-between; font-weight: 800;"><span>Left after</span><span style="font-family: 'Baloo 2', system-ui, sans-serif; font-size: 20px;">785 pts</span></div>
+    </div>
+    <p style="margin: 12px 0 0; font-size: 13px; line-height: 18px; font-weight: 700; color: #5A6B78;">The TV will throw June a little celebration.</p>
+    <div style="display: flex; gap: 12px; margin-top: 16px;">
+      <a href="Phone-Rewards.dc.html" style="height: 56px; padding: 0 22px; border-radius: 18px; background: #F2F6F8; color: #14212B; display: flex; align-items: center; text-decoration: none; font-size: 16px; font-weight: 800;">Cancel</a>
+      <button type="button" style="flex: 1; height: 56px; border-radius: 18px; border: none; background: #FFC23C; color: #14212B; font-family: 'Baloo 2', system-ui, sans-serif; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 rgba(20, 33, 43, 0.18);">Redeem −600</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kids = [
+      { name: 'Milo', color: '#FF6B5B', pts: 1240 },
+      { name: 'June', color: '#FFC23C', pts: 1385 },
+      { name: 'Theo', color: '#3BB4EE', pts: 960 }
+    ];
+    const list = [
+      { title: 'Pick movie night film', cost: 300, icon: 'M4 5h16v14H4zM8 5v14M16 5v14M4 9.5h4M4 14.5h4M16 9.5h4M16 14.5h4' },
+      { title: 'Extra 30 min screen time', cost: 400, icon: 'M3 5h18v11H3zM8 20h8M12 16v4M12 8v3l2 1.5' },
+      { title: 'Ice cream trip', cost: 600, icon: 'M7.5 10a4.5 4.5 0 0 1 9 0zM7.5 10l4.5 11 4.5-11' },
+      { title: 'Stay up late', cost: 750, icon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' },
+      { title: 'New Lego set', cost: 2000, icon: 'M3 10h18v9H3zM6 10V7h4v3M14 10V7h4v3' }
+    ];
+    const rewards = list.map(r => ({
+      title: r.title, icon: r.icon, cost: r.cost.toLocaleString('en-US') + ' pts',
+      kids: kids.map(k => {
+        const pct = Math.min(100, Math.round(k.pts / r.cost * 100));
+        return {
+          name: k.name, color: k.color, pct: pct,
+          status: pct >= 100 ? 'Ready' : pct + '%',
+          statusColor: pct >= 100 ? '#17804A' : '#5A6B78',
+          aria: k.name + ' progress toward ' + r.title
+        };
+      })
+    }));
+    return { rewards: rewards };
+  }
+}
+</script>
+</body>
+</html>
