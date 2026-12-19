@@ -15,7 +15,8 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "Phone \u00b7 PIN unlock"
+   "title": "Phone \u00b7 PIN unlock",
+   "is_interactive": true
   },
   "Phone-Home.dc.html": {
    "x": 470,
@@ -38,7 +39,8 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "Phone \u00b7 Chore editor"
+   "title": "Phone \u00b7 Chore editor",
+   "is_interactive": true
   },
   "Phone-Rewards.dc.html": {
    "x": 1880,
@@ -52,28 +54,32 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "Phone \u00b7 History"
+   "title": "Phone \u00b7 History",
+   "is_interactive": true
   },
   "Phone-Kid.dc.html": {
    "x": 2820,
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "Phone \u00b7 Add / edit kid"
+   "title": "Phone \u00b7 Add / edit kid",
+   "is_interactive": true
   },
   "Phone-Settings.dc.html": {
    "x": 3290,
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "Phone \u00b7 Settings & pair TV"
+   "title": "Phone \u00b7 Settings & pair TV",
+   "is_interactive": true
   },
   "TV-Scoreboard.dc.html": {
    "x": 0,
    "y": 1264,
    "w": 1920,
    "h": 1080,
-   "title": "TV \u00b7 Scoreboard"
+   "title": "TV \u00b7 Scoreboard",
+   "is_interactive": true
   },
   "TV-Celebration.dc.html": {
    "x": 2000,
@@ -87,7 +93,8 @@
    "y": 1264,
    "w": 1920,
    "h": 1080,
-   "title": "TV \u00b7 Kid detail"
+   "title": "TV \u00b7 Kid detail",
+   "is_interactive": true
   },
   "TV-Rewards.dc.html": {
    "x": 0,
