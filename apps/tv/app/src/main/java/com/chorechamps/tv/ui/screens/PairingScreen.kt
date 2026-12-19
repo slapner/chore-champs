@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.chorechamps.tv.domain.splitCode
 import com.chorechamps.tv.ui.PairingUi
 import com.chorechamps.tv.ui.avatars.MascotStar
@@ -150,17 +151,18 @@ private fun Steps() {
 private fun Step(modifier: Modifier, n: Int, color: Color, icon: String, text: String) {
     Column(
         modifier.height(204.dp).sticker(44.dp).clip(RoundedCornerShape(44.dp)).background(CC.Raised)
-            .padding(horizontal = 24.dp, vertical = 22.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(horizontal = 24.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(64.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-                Txt(n.toString(), display(40, CC.Dark))
+            Box(Modifier.size(56.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
+                Txt(n.toString(), display(36, CC.Dark))
             }
             Spacer(Modifier.weight(1f))
-            Icon(icon, CC.Muted, Modifier.size(52.dp), 1.8f)
+            Icon(icon, CC.Muted, Modifier.size(48.dp), 1.8f)
         }
-        Txt(text, body(32, weight = FontWeight.ExtraBold), maxLines = 2)
+        // Two lines at 38sp line height = 76dp, inside the 102dp left in the 204dp card.
+        Txt(text, body(32, weight = FontWeight.ExtraBold).copy(lineHeight = 38.sp), maxLines = 2, minSize = 26)
     }
 }
 
