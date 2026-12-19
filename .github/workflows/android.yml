@@ -1,0 +1,48 @@
+# Builds the Google TV app. Cost guard-rails (public or private repo):
+#  - standard ubuntu-latest runner only (no macOS/Windows/larger runners), one job, no matrix
+#  - only runs on pushes that touch apps/tv/** or this file, or when started by hand
+#  - no schedule / pull_request_target triggers
+#  - superseded runs are cancelled, the job is capped at 15 minutes
+#  - the single APK artifact is kept for 3 days only
+name: Android TV app
+
+on:
+  push:
+    branches: [tv, main]
+    paths:
+      - "apps/tv/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Unit tests + debug APK
+        run: gradle -p apps/tv testDebugUnitTest assembleDebug --stacktrace --continue
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chore-champs-tv-debug
+          path: apps/tv/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 3
+          if-no-files-found: error
