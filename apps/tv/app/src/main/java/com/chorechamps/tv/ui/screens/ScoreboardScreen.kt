@@ -212,15 +212,17 @@ private fun TallKidCard(
     FocusCard(onClick = onClick, modifier = modifier.fillMaxSize()) {
         ScaleToFit(716.dp) { Box(Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 36.dp),
+            Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(Modifier.size(220.dp).clip(CircleShape).background(CC.Ground), contentAlignment = Alignment.Center) {
-                Avatar(kid.avatar, color, Modifier.size(196.dp).graphicsLayerTranslateY(bob))
+            // Sized so avatar + name + total + pill + reward goal all fit the 716dp card
+            // (Baloo 2's tall ascent makes big numerals take more height than their font size).
+            Box(Modifier.size(184.dp).clip(CircleShape).background(CC.Ground), contentAlignment = Alignment.Center) {
+                Avatar(kid.avatar, color, Modifier.size(164.dp).graphicsLayerTranslateY(bob))
             }
-            Txt(kid.name, display(72, lineHeight = 80.sp), minSize = 44)
-            Txt(formatPoints(kid.balance), display(150, lineHeight = 150.sp, letterSpacing = (-2).sp), minSize = 80)
+            Txt(kid.name, display(68, lineHeight = 72.sp), minSize = 44)
+            Txt(formatPoints(kid.balance), display(132, lineHeight = 132.sp, letterSpacing = (-2).sp), minSize = 80)
             Pill("+${formatPoints(kid.weekEarned)} this week", color, body(30, CC.Dark, FontWeight.ExtraBold))
             Spacer(Modifier.weight(1f))
             if (goal != null) {
