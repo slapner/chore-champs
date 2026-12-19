@@ -145,7 +145,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val ttl = (res.expiresAt - (serverDate ?: receivedAt)).coerceIn(30_000L, 15 * 60_000L)
                 val expiresLocal = receivedAt + ttl
                 _ui.update { it.copy(pairing = PairingUi(res.code, expiresLocal, null)) }
-                poll@ while (System.currentTimeMillis() < expiresLocal) {
+                // Poll a little past expiry: a pairing claimed at the last second still delivers its token.
+                poll@ while (System.currentTimeMillis() < expiresLocal + 4_000) {
                     delay(2_000)
                     val poll = try {
                         api.pairPoll(base, res.pairingId)

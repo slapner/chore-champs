@@ -46,7 +46,8 @@ fun SettingsScreen(currentUrl: String, overridden: Boolean, onSave: (String?) ->
     var fieldFocused by remember { mutableStateOf(false) }
     val fieldFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { fieldFocus.requestFocus() } }
-    val valid = text.trim().let { it.startsWith("https://") || it.startsWith("http://") }
+    // HTTPS only: Android blocks cleartext http:// traffic for apps targeting API 28+.
+    val valid = text.trim().let { it.startsWith("https://") && it.length > "https://".length + 3 }
 
     Column(Modifier.fillMaxSize().padding(SafePadding), verticalArrangement = Arrangement.spacedBy(40.dp)) {
         Wordmark(56)
@@ -69,7 +70,7 @@ fun SettingsScreen(currentUrl: String, overridden: Boolean, onSave: (String?) ->
                     ) { inner() }
                 },
             )
-            if (!valid) Txt("Start with https://", body(30, CC.Coral))
+            if (!valid) Txt("Use an https:// address (plain http isn\u2019t allowed)", body(30, CC.Coral))
             Txt(
                 "Built-in default: ${BuildConfig.API_BASE_URL}" + if (overridden) "  \u00b7  currently overridden" else "",
                 body(28, CC.Muted, FontWeight.SemiBold),

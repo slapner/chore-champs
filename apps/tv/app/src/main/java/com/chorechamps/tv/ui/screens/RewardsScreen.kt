@@ -143,7 +143,8 @@ private fun BigGoal(reward: Reward, kids: List<Kid>, modifier: Modifier) {
             kids.sortedByDescending { it.balance }.forEachIndexed { i, k ->
                 val f = (k.balance.toFloat() / reward.cost).coerceIn(0f, 1f)
                 val above = i % 2 == 0
-                val x = trackW * f - 110.dp
+                // Keep the 220-wide marker over the track even at 0% / 100%.
+                val x = (trackW * f).coerceIn(80.dp, trackW - 40.dp) - 110.dp
                 Column(
                     Modifier.offset(x = x, y = if (above) trackTop - 150.dp else trackTop + 54.dp).width(220.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,

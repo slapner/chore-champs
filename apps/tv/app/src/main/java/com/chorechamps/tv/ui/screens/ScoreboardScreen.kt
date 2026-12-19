@@ -59,6 +59,7 @@ import com.chorechamps.tv.ui.components.OutlinePill
 import com.chorechamps.tv.ui.components.Pill
 import com.chorechamps.tv.ui.components.ProgressBar
 import com.chorechamps.tv.ui.components.SafePadding
+import com.chorechamps.tv.ui.components.ScaleToFit
 import com.chorechamps.tv.ui.components.ScoreboardDecor
 import com.chorechamps.tv.ui.components.Txt
 import com.chorechamps.tv.ui.components.Wordmark
@@ -209,6 +210,7 @@ private fun TallKidCard(
     val color = kid.colorValue
     val goal = nextGoal(kid.balance, app.rewards)
     FocusCard(onClick = onClick, modifier = modifier.fillMaxSize()) {
+        ScaleToFit(716.dp) { Box(Modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 36.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -234,6 +236,7 @@ private fun TallKidCard(
         }
         RankBadge(rank, color, Modifier.padding(start = 28.dp, top = 28.dp))
         if (leader) Crown(Modifier.align(Alignment.TopCenter).offset(x = 89.dp, y = 14.dp).rotate(16f))
+        } }
     }
 }
 
@@ -252,6 +255,7 @@ private fun CompactKidCard(
     val goal = nextGoal(kid.balance, app.rewards)
     val circle = if (big) 210 else 150
     FocusCard(onClick = onClick, modifier = modifier.fillMaxSize()) {
+        ScaleToFit(if (big) 384.dp else 364.dp) { Box(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, top = 28.dp, bottom = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -279,6 +283,7 @@ private fun CompactKidCard(
         }
         RankBadge(rank, color, Modifier.padding(start = 20.dp, top = 20.dp), size = 64)
         if (leader) Crown(Modifier.padding(start = (32 + circle - 70).dp, top = 4.dp).rotate(16f))
+        } }
     }
 }
 

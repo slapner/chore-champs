@@ -73,6 +73,21 @@ fun DesignCanvas(background: Color = CC.Ground, content: @Composable BoxScope.()
     }
 }
 
+/**
+ * Shrinks [content] uniformly (by lowering the local density) when the space it gets is shorter
+ * than [naturalHeight], so tight layouts (offline banner, 4–6 kids) keep every element visible.
+ */
+@Composable
+fun ScaleToFit(naturalHeight: Dp, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    BoxWithConstraints(modifier) {
+        val s = (maxHeight / naturalHeight).coerceIn(0.4f, 1f)
+        val d = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(d.density * s, d.fontScale)) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center, content = content)
+        }
+    }
+}
+
 /** Overscan-safe padding from the brief: 96 sides, 54 top/bottom. */
 val SafePadding = PaddingValues(horizontal = 96.dp, vertical = 54.dp)
 

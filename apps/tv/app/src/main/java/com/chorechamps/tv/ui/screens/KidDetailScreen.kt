@@ -179,7 +179,7 @@ private fun RecentCard(app: AppState, kid: Kid, color: Color, now: Long, modifie
     val entries = visibleRecent(app.recent, kidId = kid.id, limit = 3)
     Column(
         modifier.sticker(48.dp).clip(RoundedCornerShape(48.dp)).background(CC.Raised).padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Txt("Recent chores", display(44))
         if (entries.isEmpty()) {
@@ -188,11 +188,11 @@ private fun RecentCard(app: AppState, kid: Kid, color: Color, now: Long, modifie
         entries.forEach { e ->
             val positive = e.delta >= 0
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(CC.Ground).padding(horizontal = 14.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(CC.Ground).padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                Box(Modifier.size(64.dp).clip(CircleShape).background(if (positive) color else CC.Raised), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(56.dp).clip(CircleShape).background(if (positive) color else CC.Raised), contentAlignment = Alignment.Center) {
                     Icon(iconFor(e, app), if (positive) CC.Dark else CC.Muted, Modifier.size(38.dp), 2.2f)
                 }
                 Column(Modifier.weight(1f)) {
@@ -221,18 +221,18 @@ private fun RewardsCard(kid: Kid, rewards: List<Reward>, color: Color, modifier:
     val shown = rewardWindow(kid.balance, rewards)
     Column(
         modifier.sticker(48.dp).clip(RoundedCornerShape(48.dp)).background(CC.Raised).padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Txt("Rewards", display(44))
         if (shown.isEmpty()) Txt("No rewards set up yet.", body(30, CC.Muted))
         shown.forEach { r ->
             val ready = kid.balance >= r.cost
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(CC.Ground).padding(horizontal = 14.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(CC.Ground).padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                Box(Modifier.size(64.dp).clip(RoundedCornerShape(20.dp)).background(CC.Raised), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(CC.Raised), contentAlignment = Alignment.Center) {
                     Icon(r.icon, CC.Ink, Modifier.size(38.dp), 2.2f)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
