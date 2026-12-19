@@ -22,7 +22,25 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
     }
 
+    // Stable signing key so APK updates install over the old app (no uninstall / re-pair).
+    // CI decodes the TV_KEYSTORE_B64 secret to a file and sets these env vars; without them
+    // (local builds) the default per-machine debug key is used.
+    val keystoreFile = System.getenv("CC_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }?.let { file(it) }
+    val keystorePassword = System.getenv("CC_KEYSTORE_PASSWORD")
+    val stableSigning = if (keystoreFile != null && keystoreFile.exists() && !keystorePassword.isNullOrBlank()) {
+        signingConfigs.create("stable") {
+            storeFile = keystoreFile
+            storeType = "pkcs12"
+            storePassword = keystorePassword
+            keyAlias = "chorechamps"
+            keyPassword = keystorePassword
+        }
+    } else null
+
     buildTypes {
+        debug {
+            if (stableSigning != null) signingConfig = stableSigning
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

@@ -37,8 +37,25 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
+      - name: Decode stable signing key
+        env:
+          TV_KEYSTORE_B64: ${{ secrets.TV_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$TV_KEYSTORE_B64" ]; then
+            echo "$TV_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tv.p12"
+            echo "CC_KEYSTORE_FILE=$RUNNER_TEMP/tv.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::TV_KEYSTORE_B64 secret not set; APK will use a throwaway debug key"
+          fi
+
       - name: Unit tests + debug APK
+        env:
+          CC_KEYSTORE_PASSWORD: ${{ secrets.TV_KEYSTORE_PASSWORD }}
         run: gradle -p apps/tv testDebugUnitTest assembleDebug --stacktrace --continue
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/tv.p12"
 
       - uses: actions/upload-artifact@v4
         with:
