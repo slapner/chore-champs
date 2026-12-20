@@ -22,7 +22,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +36,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.chorechamps.tv.data.AppState
@@ -42,6 +49,8 @@ import com.chorechamps.tv.domain.formatPoints
 import com.chorechamps.tv.domain.orderedKids
 import com.chorechamps.tv.ui.avatars.Avatar
 import com.chorechamps.tv.ui.components.BackPill
+import com.chorechamps.tv.ui.components.DesignCanvas
+import com.chorechamps.tv.ui.components.FocusCard
 import com.chorechamps.tv.ui.components.FloatingDecor
 import com.chorechamps.tv.ui.components.HeaderRow
 import com.chorechamps.tv.ui.components.Icon
@@ -54,11 +63,16 @@ import com.chorechamps.tv.ui.components.sticker
 import com.chorechamps.tv.ui.theme.CC
 import com.chorechamps.tv.ui.theme.body
 import com.chorechamps.tv.ui.theme.display
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
-fun RewardsScreen(app: AppState, onBack: () -> Unit) {
+fun RewardsScreen(app: AppState, onBack: () -> Unit, onRedeem: suspend (kidId: String, rewardId: String) -> String?) {
     val kids = orderedKids(app)
     val rewards = activeRewards(app)
+    // The reward whose "Who's redeeming?" dialog is open (looked up fresh so balances stay live).
+    var pickingId by remember { mutableStateOf<String?>(null) }
+    val picking = rewards.firstOrNull { it.id == pickingId }
     val backFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { backFocus.requestFocus() } }
     Box(Modifier.fillMaxSize()) {
@@ -97,22 +111,184 @@ fun RewardsScreen(app: AppState, onBack: () -> Unit) {
                 val others = rewards.dropLast(1).take(4)
                 if (others.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth().weight(1f).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                        others.forEach { RewardCard(it, kids, Modifier.weight(1f).fillMaxHeight()) }
+                        others.forEach { r -> RewardCard(r, kids, Modifier.weight(1f).fillMaxHeight(), onClick = { pickingId = r.id }) }
                         repeat(4 - others.size) { Spacer(Modifier.weight(1f)) }
                     }
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
-                BigGoal(big, kids, Modifier.fillMaxWidth().height(340.dp))
+                BigGoal(big, kids, Modifier.fillMaxWidth().height(340.dp), onClick = { pickingId = big.id })
+            }
+        }
+    }
+    if (picking != null && kids.isNotEmpty()) {
+        RedeemDialog(picking, kids, onRedeem, onClose = { pickingId = null })
+    }
+}
+
+/**
+ * Two steps, all on the remote: pick a kid who has enough points, then "Are you sure?".
+ * Focus starts on "Not yet" in the second step so a double press of OK never spends points.
+ */
+@Composable
+private fun RedeemDialog(
+    reward: Reward,
+    kids: List<Kid>,
+    onRedeem: suspend (kidId: String, rewardId: String) -> String?,
+    onClose: () -> Unit,
+) {
+    var chosenId by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val pickFocus = remember { FocusRequester() }
+    val confirmFocus = remember { FocusRequester() }
+    val chosen = kids.firstOrNull { it.id == chosenId }
+    val shown = kids.take(6)
+    val firstAble = shown.indexOfFirst { it.balance >= reward.cost }
+
+    LaunchedEffect(chosenId) {
+        delay(120) // let the dialog window attach before moving focus
+        runCatching { if (chosenId == null) pickFocus.requestFocus() else confirmFocus.requestFocus() }
+    }
+
+    Dialog(
+        onDismissRequest = {
+            if (!busy) {
+                if (chosenId != null) { chosenId = null; error = null } else onClose()
+            }
+        },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        DesignCanvas(background = CC.Dark.copy(alpha = 0.78f)) {
+            Column(
+                Modifier.align(Alignment.Center).width(1280.dp).sticker(56.dp).clip(RoundedCornerShape(56.dp))
+                    .background(CC.Raised).padding(horizontal = 64.dp, vertical = 56.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(28.dp),
+            ) {
+                Box(Modifier.size(128.dp).clip(RoundedCornerShape(36.dp)).background(CC.Ground), contentAlignment = Alignment.Center) {
+                    Icon(reward.icon, CC.Ink, Modifier.size(80.dp), 2f)
+                }
+                if (chosen == null) {
+                    Txt(reward.title, display(64, lineHeight = 70.sp), maxLines = 2, align = TextAlign.Center, minSize = 40)
+                    Txt("${formatPoints(reward.cost)} points · Who's redeeming?", body(38, CC.Muted))
+                    Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                        shown.forEachIndexed { i, k ->
+                            val can = k.balance >= reward.cost
+                            KidChoice(
+                                kid = k,
+                                can = can,
+                                cost = reward.cost,
+                                modifier = if (i == firstAble) Modifier.focusRequester(pickFocus) else Modifier,
+                                onClick = { if (can) { chosenId = k.id; error = null } },
+                            )
+                        }
+                    }
+                    DialogButton(
+                        "Cancel",
+                        primary = false,
+                        modifier = if (firstAble < 0) Modifier.focusRequester(pickFocus) else Modifier,
+                        onClick = onClose,
+                    )
+                } else {
+                    Txt("Are you sure?", display(72, lineHeight = 78.sp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        Box(
+                            Modifier.size(96.dp).border(4.dp, chosen.colorValue, CircleShape).clip(CircleShape).background(Color.White),
+                            contentAlignment = Alignment.Center,
+                        ) { Avatar(chosen.avatar, chosen.colorValue, Modifier.size(84.dp)) }
+                        Txt(
+                            "${chosen.name} gets ${reward.title} for ${formatPoints(reward.cost)} points",
+                            body(40, weight = FontWeight.ExtraBold),
+                            Modifier.width(900.dp),
+                            maxLines = 2,
+                            minSize = 28,
+                        )
+                    }
+                    Txt("${formatPoints(chosen.balance - reward.cost)} points left after", body(34, CC.Muted))
+                    error?.let { Txt(it, body(36, CC.Sunflower, FontWeight.ExtraBold)) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                        DialogButton(
+                            if (busy) "Redeeming…" else "Yes, redeem!",
+                            primary = true,
+                            onClick = {
+                                if (!busy) {
+                                    busy = true
+                                    error = null
+                                    scope.launch {
+                                        val err = onRedeem(chosen.id, reward.id)
+                                        busy = false
+                                        if (err == null) onClose() else error = err
+                                    }
+                                }
+                            },
+                        )
+                        DialogButton(
+                            "Not yet",
+                            primary = false,
+                            modifier = Modifier.focusRequester(confirmFocus),
+                            onClick = { if (!busy) { chosenId = null; error = null } },
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun BigGoal(reward: Reward, kids: List<Kid>, modifier: Modifier) {
+private fun KidChoice(kid: Kid, can: Boolean, cost: Int, modifier: Modifier, onClick: () -> Unit) {
+    FocusCard(
+        onClick = onClick,
+        modifier = modifier.width(176.dp),
+        radius = 36.dp,
+        color = if (can) CC.Ground else CC.Ground.copy(alpha = 0.45f),
+        focusedScale = 1.06f,
+        shadowOffset = 8.dp,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
+                Modifier.size(104.dp).border(4.dp, kid.colorValue, CircleShape).clip(CircleShape).background(Color.White),
+                contentAlignment = Alignment.Center,
+            ) { Avatar(kid.avatar, kid.colorValue, Modifier.size(92.dp)) }
+            Txt(kid.name, display(36, lineHeight = 40.sp), minSize = 24)
+            Txt(
+                if (can) "${formatPoints(kid.balance)} pts" else "${formatPoints(cost - kid.balance)} to go",
+                body(26, if (can) CC.Ink else CC.Muted),
+                minSize = 18,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DialogButton(label: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    FocusCard(
+        onClick = onClick,
+        modifier = modifier,
+        radius = 999.dp,
+        color = if (primary) CC.Sunflower else CC.Ground,
+        focusedScale = 1.08f,
+        shadowOffset = 8.dp,
+    ) {
+        Txt(
+            label,
+            display(40, if (primary) CC.Dark else CC.Ink, lineHeight = 44.sp),
+            Modifier.padding(horizontal = 48.dp, vertical = 16.dp),
+        )
+    }
+}
+
+@Composable
+private fun BigGoal(reward: Reward, kids: List<Kid>, modifier: Modifier, onClick: () -> Unit) {
+    FocusCard(onClick = onClick, modifier = modifier, radius = 48.dp, focusedScale = 1.015f) {
     Row(
-        modifier.sticker(48.dp).clip(RoundedCornerShape(48.dp)).background(CC.Raised).padding(horizontal = 40.dp),
+        Modifier.fillMaxSize().padding(horizontal = 40.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(40.dp),
     ) {
@@ -170,6 +346,7 @@ private fun BigGoal(reward: Reward, kids: List<Kid>, modifier: Modifier) {
             }
         }
     }
+    }
 }
 
 @Composable
@@ -199,11 +376,12 @@ private fun Pointer(down: Boolean) {
 }
 
 @Composable
-private fun RewardCard(reward: Reward, kids: List<Kid>, modifier: Modifier) {
+private fun RewardCard(reward: Reward, kids: List<Kid>, modifier: Modifier, onClick: () -> Unit) {
     val can = kids.filter { it.balance >= reward.cost }
     Box(modifier) {
+        FocusCard(onClick = onClick, modifier = Modifier.fillMaxSize(), radius = 44.dp) {
         Column(
-            Modifier.fillMaxSize().sticker(44.dp).clip(RoundedCornerShape(44.dp)).background(CC.Raised).padding(start = 28.dp, end = 28.dp, top = 40.dp, bottom = 28.dp),
+            Modifier.fillMaxSize().padding(start = 28.dp, end = 28.dp, top = 40.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -252,6 +430,7 @@ private fun RewardCard(reward: Reward, kids: List<Kid>, modifier: Modifier) {
                 else -> "Keep earning, champs!"
             }
             Txt(who, body(30, CC.Muted), minSize = 22)
+        }
         }
         if (can.isNotEmpty()) {
             Row(

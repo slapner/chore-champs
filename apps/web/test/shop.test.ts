@@ -72,6 +72,19 @@ describe("avatar shop and emoji icons", { concurrent: false }, () => {
     await call(parent, "POST", "/api/pair/claim", { code: start.code, name: "TV" });
     const tv: Client = { bearer: (await call({}, "GET", `/api/pair/${start.pairingId}`)).json.deviceToken };
     expect((await call(tv, "POST", `/api/kids/${a}/items`, { itemId: "hand-ball" })).status).toBe(403);
+    // Kids can redeem rewards from the TV, with the same balance check.
+    await call(parent, "POST", "/api/award", { kidId: a, items: [{ delta: 400 }] });
+    const st: AppState = (await call(parent, "GET", "/api/state")).json;
+    const cheap = [...st.rewards].sort((x, y) => x.cost - y.cost)[0]!;
+    const before = kid(st, a).balance;
+    const poor = await call(tv, "POST", "/api/redeem", { kidId: a, rewardId: st.rewards.reduce((m, r) => (r.cost > m.cost ? r : m)).id });
+    expect(poor.json.error).toBe("insufficient_points");
+    const ok = await call(tv, "POST", "/api/redeem", { kidId: a, rewardId: cheap.id });
+    expect(ok.status).toBe(200);
+    expect(kid(ok.json.state, a).balance).toBe(before - cheap.cost);
+    // Still no awarding or editing from the TV.
+    expect((await call(tv, "POST", "/api/award", { kidId: a, items: [{ delta: 5 }] })).status).toBe(403);
+    expect((await call(tv, "POST", "/api/rewards", { title: "x", cost: 5, icon: "gift" })).status).toBe(403);
     // ...but kids can dress up from the TV.
     const dressed = await call(tv, "PUT", `/api/kids/${a}/equipped`, { slot: "hat", itemId: "hat-cap" });
     expect(dressed.status).toBe(200);

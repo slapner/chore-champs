@@ -70,6 +70,25 @@ class ApiClient(
         AppState.serializer(),
     ).first
 
+    /** POST /api/redeem as this TV. Throws [HttpError] (e.g. "insufficient_points") on a non-2xx answer. */
+    suspend fun redeem(base: String, token: String, kidId: String, rewardId: String) {
+        val json = ApiJson.encodeToString(RedeemReq.serializer(), RedeemReq(kidId, rewardId))
+        val req = Request.Builder()
+            .url("$base/api/redeem")
+            .header("Authorization", "Bearer $token")
+            .post(json.toRequestBody(jsonType))
+            .build()
+        withContext(Dispatchers.IO) {
+            http.newCall(req).execute().use { res ->
+                if (!res.isSuccessful) {
+                    val text = res.body?.string().orEmpty()
+                    val err = runCatching { ApiJson.decodeFromString(ApiError.serializer(), text).error }.getOrNull()
+                    throw HttpError(res.code, err)
+                }
+            }
+        }
+    }
+
     /**
      * Opens /api/live with the device token in the Authorization header (never in the URL).
      * The flow ends after a [SocketEvent.Closed]. [onSocket] hands out the socket for pings.

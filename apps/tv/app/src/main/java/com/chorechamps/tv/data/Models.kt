@@ -155,6 +155,10 @@ data class PairPollRes(
     val deviceId: String? = null,
 )
 
+/** Body of POST /api/redeem (the TV may redeem; see contract.ts). */
+@Serializable
+data class RedeemReq(val kidId: String, val rewardId: String)
+
 @Serializable
 data class ApiError(val error: String = "", val message: String? = null)
 

@@ -433,7 +433,7 @@ app.post("/award", requireParent, async (c) => {
   return c.json({ entries, state } satisfies AwardRes);
 });
 
-app.post("/redeem", requireParent, async (c) => {
+app.post("/redeem", requireAny, async (c) => {
   const { kidId, rewardId } = await body(c, S.RedeemReq);
   const db = c.env.DB;
   const [kid, reward] = await db.batch([

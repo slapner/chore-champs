@@ -44,7 +44,7 @@ fun ChoreChampsApp(vm: MainViewModel) {
                 ScoreboardScreen(ui.app, ui.connection, ui.lastUpdated, onKid = vm::openKid, onRewards = vm::openRewards)
             }
             is Screen.KidDetail -> ui.app?.let { KidDetailScreen(it, screen.kidId, onBack = vm::openScoreboard, onKid = vm::openKid) }
-            Screen.Rewards -> ui.app?.let { RewardsScreen(it, onBack = vm::openScoreboard) }
+            Screen.Rewards -> ui.app?.let { RewardsScreen(it, onBack = vm::openScoreboard, onRedeem = vm::redeem) }
         }
 
         val current = ui.celebrations.firstOrNull()

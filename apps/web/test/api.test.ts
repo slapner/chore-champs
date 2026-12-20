@@ -235,7 +235,7 @@ describe("chore champs API", { concurrent: false }, () => {
     expect(list.json.devices.map((d: Device) => d.id)).toEqual([device.id]);
   });
 
-  it("lets a device read but never write", async () => {
+  it("lets a device read but not change points or settings (redeem is tested in shop.test)", async () => {
     const tv: Client = { bearer: deviceToken };
     const st = await call(tv, "GET", "/api/state");
     expect(st.status).toBe(200);
@@ -244,7 +244,6 @@ describe("chore champs API", { concurrent: false }, () => {
 
     const writes: [string, string, unknown?][] = [
       ["POST", "/api/award", { kidId: kidA, items: [{ delta: 1000 }] }],
-      ["POST", "/api/redeem", { kidId: kidA, rewardId: "x" }],
       ["POST", "/api/kids", { name: "Hax", avatar: "cat", color: "#FF6B5B" }],
       ["DELETE", `/api/kids/${kidA}`],
       ["PATCH", "/api/family", { name: "pwned" }],

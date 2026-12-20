@@ -218,8 +218,9 @@ export interface AppState {
  * Base path /api. JSON in/out. Errors: HTTP 4xx/5xx with body ApiError.
  * Auth:
  *   - Parent: httpOnly cookie "cc_session" set by /api/setup or /api/login (30-day).
- *   - TV device: header "Authorization: Bearer <deviceToken>" (read-only except dressing up: may call
- *     GET /api/state, open /api/live, and PUT /api/kids/:id/equipped).
+ *   - TV device: header "Authorization: Bearer <deviceToken>" (read-only except: may call
+ *     GET /api/state, open /api/live, POST /api/redeem (kids redeem rewards with the remote; the TV
+ *     asks "Are you sure?" first), and PUT /api/kids/:id/equipped).
  *
  *   GET    /api/setup                      -> { needsSetup: boolean }               (no auth)
  *   POST   /api/setup    SetupReq          -> { ok: true } + cookie   (only if needsSetup; seeds sample chores/rewards, no kids)
@@ -249,7 +250,7 @@ export interface AppState {
  *   DELETE /api/rewards/:id                                      -> AppState
  *
  *   POST   /api/award    AwardReq                                 -> AwardRes  (one or many kids; same items for each)
- *   POST   /api/redeem   { kidId, rewardId }                      -> AwardRes  (400 "insufficient_points" if balance < cost)
+ *   POST   /api/redeem   { kidId, rewardId }                      -> AwardRes  (parent or device; 400 "insufficient_points" if balance < cost)
  *   POST   /api/ledger/:id/undo                                  -> AppState  (toggles undone=true; idempotent)
  *   GET    /api/ledger?kidId=&before=<ms>&limit=<n≤100>           -> { entries: LedgerEntry[] } newest first
  *

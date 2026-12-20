@@ -273,6 +273,30 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _ui.update { it.copy(celebrations = it.celebrations.drop(1)) }
     }
 
+    /**
+     * Redeems a reward for a kid from the TV (after the on-screen "Are you sure?").
+     * Returns null on success (the celebration arrives over the live socket), else a short message.
+     */
+    suspend fun redeem(kidId: String, rewardId: String): String? {
+        val s = settings ?: return "Not connected yet. Try again."
+        val token = s.deviceToken ?: return "This TV isn't paired."
+        return try {
+            api.redeem(s.apiBaseUrl, token, kidId, rewardId)
+            null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: HttpError) {
+            when {
+                e.error == "insufficient_points" -> "Not enough points yet. Keep earning!"
+                e.code == 404 -> "That reward isn't available anymore."
+                e.code == 403 -> "Redeeming from the TV isn't turned on yet."
+                else -> "Couldn't redeem. Try again."
+            }
+        } catch (e: Exception) {
+            "Couldn't reach Chore Champs. Try again."
+        }
+    }
+
     fun openKid(id: String) = go(Screen.KidDetail(id))
     fun openRewards() = go(Screen.Rewards)
     fun openScoreboard() = go(Screen.Scoreboard)
