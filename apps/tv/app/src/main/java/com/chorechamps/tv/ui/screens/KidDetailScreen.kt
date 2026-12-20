@@ -41,7 +41,6 @@ import com.chorechamps.tv.domain.clockTime
 import com.chorechamps.tv.domain.formatDelta
 import com.chorechamps.tv.domain.formatPoints
 import com.chorechamps.tv.domain.orderedKids
-import com.chorechamps.tv.domain.ranks
 import com.chorechamps.tv.domain.relativeDay
 import com.chorechamps.tv.domain.visibleRecent
 import com.chorechamps.tv.domain.weekdayIndex
@@ -97,7 +96,7 @@ fun KidDetailScreen(app: AppState, kidId: String, onBack: () -> Unit, onKid: (St
             if (app.family.name.isNotBlank()) OutlinePill(app.family.name)
         })
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-            ProfilePanel(kid, color, ranks(kids)[kid.id] ?: 1, kids.size)
+            ProfilePanel(kid, color)
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(32.dp)) {
                 WeekCard(kid, color, weekdayIndex(now, zone), Modifier.fillMaxWidth().height(400.dp))
                 Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
@@ -110,7 +109,7 @@ fun KidDetailScreen(app: AppState, kidId: String, onBack: () -> Unit, onKid: (St
 }
 
 @Composable
-private fun ProfilePanel(kid: Kid, color: Color, rank: Int, kidCount: Int) {
+private fun ProfilePanel(kid: Kid, color: Color) {
     val time = rememberFrameMillis()
     Column(
         Modifier.width(520.dp).fillMaxHeight().sticker(48.dp).clip(RoundedCornerShape(48.dp)).background(color).padding(40.dp),
@@ -127,9 +126,6 @@ private fun ProfilePanel(kid: Kid, color: Color, rank: Int, kidCount: Int) {
         Txt(formatPoints(kid.balance), display(150, CC.Dark, lineHeight = 150.sp, letterSpacing = (-2).sp), minSize = 80)
         Spacer(Modifier.weight(1f))
         Pill("+${formatPoints(kid.weekEarned)} this week", CC.Dark, body(34, CC.Ink, FontWeight.ExtraBold), padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 26.dp, vertical = 8.dp))
-        if (kidCount > 1) {
-            Pill("#$rank in the family", Color.White, body(34, CC.Dark, FontWeight.ExtraBold), padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 26.dp, vertical = 8.dp))
-        }
     }
 }
 
@@ -199,7 +195,11 @@ private fun RecentCard(app: AppState, kid: Kid, color: Color, now: Long, modifie
                     val title = if (e.kind == "redeem") e.reason.removePrefix("Redeemed ").trim() else e.reason
                     Txt(title, body(32, weight = FontWeight.ExtraBold), minSize = 24)
                     val day = relativeDay(e.createdAt, now, zone)
-                    val sub = if (e.kind == "redeem") "Redeemed \u00b7 $day" else "$day \u00b7 ${clockTime(e.createdAt, zone)}"
+                    val sub = when (e.kind) {
+                        "redeem" -> "Redeemed \u00b7 $day"
+                        "goal" -> "Team goal \u00b7 $day"
+                        else -> "$day \u00b7 ${clockTime(e.createdAt, zone)}"
+                    }
                     Txt(sub, body(28, CC.Muted, FontWeight.SemiBold))
                 }
                 Txt(formatDelta(e.delta), display(44, if (positive) CC.Ink else CC.Muted, lineHeight = 48.sp))

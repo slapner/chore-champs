@@ -99,6 +99,8 @@ function friendly(code: string): string {
       return "Too many tries. Wait a few minutes and try again.";
     case "insufficient_points":
       return "Not enough points yet.";
+    case "goal_exists":
+      return "There’s already a team goal. Finish or delete it first.";
     case "not_found":
       return "That item no longer exists.";
     case "bad_request":

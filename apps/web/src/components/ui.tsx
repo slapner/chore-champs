@@ -127,10 +127,25 @@ export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChang
 
 /* ---------------------------------------------------------------- Stepper */
 
+/**
+ * Graded points step for costs/targets: 5 below 50, 10 up to 199, 50 up to 999, 100 from 1000.
+ * Snaps to the step grid, so 47 − → 45, 50 − → 45, 200 − → 190, 1000 − → 950, 5 + → 10.
+ */
+export function gradedPoints(v: number, dir: 1 | -1): number {
+  const size = (x: number) => (x < 50 ? 5 : x < 200 ? 10 : x < 1000 ? 50 : 100);
+  if (dir > 0) {
+    const s = size(v);
+    return Math.floor(v / s) * s + s;
+  }
+  const s = size(v - 1);
+  return Math.ceil(v / s) * s - s;
+}
+
 export function Stepper({
   value,
   onChange,
   step = 5,
+  next,
   min = -Infinity,
   max = Infinity,
   label,
@@ -140,21 +155,25 @@ export function Stepper({
   value: number;
   onChange: (v: number) => void;
   step?: number;
+  /** Custom stepping (e.g. gradedPoints); overrides `step`. */
+  next?: (v: number, dir: 1 | -1) => number;
   min?: number;
   max?: number;
   label: string;
   format?: (v: number) => string;
   tone?: "earn" | "deduct" | "neutral";
 }) {
+  const down = next ? next(value, -1) : value - step;
+  const up = next ? next(value, 1) : value + step;
   return (
     <div className="stepper" role="group" aria-label={label}>
-      <button type="button" className="stepper__btn" aria-label={`Decrease ${label}`} disabled={value - step < min} onClick={() => onChange(Math.max(min, value - step))}>
+      <button type="button" className="stepper__btn" aria-label={`Decrease ${label}`} disabled={down < min} onClick={() => onChange(Math.max(min, down))}>
         <UiIcon name="minus" size={20} strokeWidth={3} />
       </button>
       <output className={"stepper__val" + (tone ? " tone-" + tone : "")} aria-live="polite">
         {format(value)}
       </output>
-      <button type="button" className="stepper__btn" aria-label={`Increase ${label}`} disabled={value + step > max} onClick={() => onChange(Math.min(max, value + step))}>
+      <button type="button" className="stepper__btn" aria-label={`Increase ${label}`} disabled={up > max} onClick={() => onChange(Math.min(max, up))}>
         <UiIcon name="plus" size={20} strokeWidth={3} />
       </button>
     </div>

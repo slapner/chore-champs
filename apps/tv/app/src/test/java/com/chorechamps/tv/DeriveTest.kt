@@ -1,19 +1,32 @@
 package com.chorechamps.tv
 
+import com.chorechamps.tv.data.CelebrateEvent
+import com.chorechamps.tv.data.CelebrateGoal
+import com.chorechamps.tv.data.CelebrateKid
+import com.chorechamps.tv.data.GoalShare
+import com.chorechamps.tv.data.AppState
 import com.chorechamps.tv.data.Kid
 import com.chorechamps.tv.data.LedgerEntry
 import com.chorechamps.tv.data.Reward
+import com.chorechamps.tv.data.TeamGoal
 import com.chorechamps.tv.domain.backoffMillis
 import com.chorechamps.tv.domain.formatDelta
 import com.chorechamps.tv.domain.formatPoints
+import com.chorechamps.tv.domain.goalPointsEach
+import com.chorechamps.tv.domain.goalPointsTotal
+import com.chorechamps.tv.domain.goalPrevSaved
 import com.chorechamps.tv.domain.goalText
 import com.chorechamps.tv.domain.groupReasons
-import com.chorechamps.tv.domain.leaderId
+import com.chorechamps.tv.domain.joinNames
 import com.chorechamps.tv.domain.nextGoal
-import com.chorechamps.tv.domain.ranks
+import com.chorechamps.tv.domain.orderedKids
 import com.chorechamps.tv.domain.splitCode
+import com.chorechamps.tv.domain.teamGoalFraction
+import com.chorechamps.tv.domain.teamGoalReached
+import com.chorechamps.tv.domain.teamGoalText
 import com.chorechamps.tv.domain.visibleRecent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,12 +47,10 @@ class DeriveTest {
     )
 
     @Test
-    fun ranksByBalanceWithTies() {
-        assertEquals(mapOf("june" to 1, "milo" to 2, "theo" to 3), ranks(kids))
-        val tied = kids.map { it.copy(balance = 10) }
-        assertEquals(setOf(1), ranks(tied).values.toSet())
-        assertEquals("june", leaderId(kids))
-        assertNull(leaderId(tied))
+    fun kidsStayInFamilyOrderNotByPoints() {
+        // No leaderboard: June has the most points but keeps her sortOrder slot.
+        val shuffled = AppState(kids = listOf(kids[2], kids[1], kids[0]))
+        assertEquals(listOf("milo", "june", "theo"), orderedKids(shuffled).map { it.id })
     }
 
     @Test
@@ -76,5 +87,43 @@ class DeriveTest {
         )
         assertEquals(listOf("c", "a"), visibleRecent(recent).map { it.id })
         assertEquals(listOf("a"), visibleRecent(recent, kidId = "milo").map { it.id })
+    }
+
+    @Test
+    fun teamGoalLabels() {
+        val g = TeamGoal("g1", "Trip to the zoo", "star", target = 1000, saved = 640,
+            byKid = listOf(GoalShare("june", 400), GoalShare("milo", 240)))
+        assertFalse(teamGoalReached(g))
+        assertEquals("360 to go!", teamGoalText(g))
+        assertEquals(0.64f, teamGoalFraction(g.saved, g.target), 0.0001f)
+        val done = g.copy(saved = 1200)
+        assertTrue(teamGoalReached(done))
+        assertEquals("Goal reached!", teamGoalText(done))
+        assertEquals(1f, teamGoalFraction(done.saved, done.target), 0.0001f)
+        assertEquals(1f, teamGoalFraction(5, 0), 0.0001f)
+    }
+
+    @Test
+    fun goalCelebrationMath() {
+        val e = CelebrateEvent(
+            kidId = "milo", kind = "goal", delta = -50, newBalance = 1190,
+            kids = listOf(CelebrateKid("milo", 1190), CelebrateKid("june", 1335)),
+            goal = CelebrateGoal("g1", "Trip to the zoo", "star", saved = 740, target = 1000),
+        )
+        assertEquals(50, goalPointsEach(e))
+        assertEquals(100, goalPointsTotal(e))
+        assertEquals(640, goalPrevSaved(e))
+        val solo = CelebrateEvent(kidId = "milo", kind = "goal", delta = -30, newBalance = 10,
+            goal = CelebrateGoal(saved = 20, target = 100))
+        assertEquals(1, solo.crew.size)
+        assertEquals(0, goalPrevSaved(solo)) // never below zero
+    }
+
+    @Test
+    fun joinsNames() {
+        assertEquals("", joinNames(emptyList()))
+        assertEquals("Milo", joinNames(listOf("Milo")))
+        assertEquals("Milo & June", joinNames(listOf("Milo", "June")))
+        assertEquals("Milo, June & Theo", joinNames(listOf("Milo", "June", "Theo")))
     }
 }

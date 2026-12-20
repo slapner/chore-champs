@@ -140,7 +140,9 @@ private fun BigGoal(reward: Reward, kids: List<Kid>, modifier: Modifier) {
                 Modifier.offset(x = maxWidth - flag, y = maxHeight / 2 - flag / 2).size(flag).sticker(36.dp, 6.dp).clip(CircleShape).background(Color.White),
                 contentAlignment = Alignment.Center,
             ) { Icon("flag", CC.Dark, Modifier.size(44.dp), 2.6f) }
-            kids.sortedByDescending { it.balance }.forEachIndexed { i, k ->
+            // Markers alternate above/below the track in the order they sit along it (so neighbours
+            // don't overlap); this is layout only — nothing is labelled or ranked by points.
+            kids.sortedBy { (it.balance.toFloat() / reward.cost).coerceIn(0f, 1f) }.forEachIndexed { i, k ->
                 val f = (k.balance.toFloat() / reward.cost).coerceIn(0f, 1f)
                 val above = i % 2 == 0
                 // Keep the 220-wide marker over the track even at 0% / 100%.
@@ -195,7 +197,6 @@ private fun Pointer(down: Boolean) {
 @Composable
 private fun RewardCard(reward: Reward, kids: List<Kid>, modifier: Modifier) {
     val can = kids.filter { it.balance >= reward.cost }
-    val best = kids.maxByOrNull { it.balance }
     Box(modifier) {
         Column(
             Modifier.fillMaxSize().sticker(44.dp).clip(RoundedCornerShape(44.dp)).background(CC.Raised).padding(start = 28.dp, end = 28.dp, top = 40.dp, bottom = 28.dp),
@@ -213,14 +214,23 @@ private fun RewardCard(reward: Reward, kids: List<Kid>, modifier: Modifier) {
             Txt(reward.title, display(40, lineHeight = 44.sp), maxLines = 2, minSize = 30)
             Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
-                val frac = if (can.isNotEmpty()) 1f else ((best?.balance ?: 0).toFloat() / reward.cost).coerceIn(0f, 1f)
-                Box(Modifier.weight(1f).height(16.dp).clip(CircleShape).background(CC.Ground)) {
-                    Box(
-                        Modifier.fillMaxHeight().fillMaxWidth(frac.coerceAtLeast(0.04f)).clip(CircleShape)
-                            .background(if (can.isNotEmpty()) CC.Muted else best?.colorValue ?: CC.Muted),
-                    )
+                // One thin line per kid (family order, own color): everyone's own progress, no "best".
+                val shownKids = kids.take(6)
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(CC.Ground).padding(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    shownKids.forEach { k ->
+                        val f = (k.balance.toFloat() / reward.cost).coerceIn(0f, 1f)
+                        Box(Modifier.fillMaxWidth().height(if (shownKids.size > 3) 5.dp else 7.dp)) {
+                            if (f > 0f) {
+                                Box(Modifier.fillMaxHeight().fillMaxWidth(f.coerceAtLeast(0.03f)).clip(CircleShape).background(k.colorValue))
+                            }
+                        }
+                    }
                 }
-                val faces = if (can.isNotEmpty()) can.take(4) else listOfNotNull(best)
+                val faces = can.take(4)
+                if (faces.isNotEmpty()) Spacer(Modifier.width(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy((-16).dp)) {
                     faces.forEach { k ->
                         Box(
@@ -234,8 +244,8 @@ private fun RewardCard(reward: Reward, kids: List<Kid>, modifier: Modifier) {
                 kids.isEmpty() -> ""
                 can.size == kids.size && kids.size > 1 -> "Everyone can redeem"
                 can.isNotEmpty() -> can.joinToString(" & ") { it.name } + " can redeem"
-                best != null -> "${best.name}: ${formatPoints(reward.cost - best.balance)} to go"
-                else -> ""
+                kids.size == 1 -> "Keep earning, ${kids[0].name}!"
+                else -> "Keep earning, champs!"
             }
             Txt(who, body(30, CC.Muted), minSize = 22)
         }

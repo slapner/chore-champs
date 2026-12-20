@@ -1,9 +1,10 @@
 import { Hono, type Context } from "hono";
 import { getCookie } from "hono/cookie";
 import { z } from "zod";
-import type { AppState, AwardRes, CelebrateEvent, LedgerEntry, PairPollRes, PairStartRes } from "../shared/contract.ts";
+import { SHOP_ITEMS, type ItemSlot } from "../shared/contract.ts";
+import type { AppState, AwardRes, CelebrateEvent, Icon, LedgerEntry, PairPollRes, PairStartRes } from "../shared/contract.ts";
 import { clearSessionCookie, requireAny, requireParent, resolveAuth, SESSION_COOKIE, startSession } from "./auth.ts";
-import { buildState, getFamily, kidBalance, LEDGER_COLS, nextSort, toDevice, toEntry, type DeviceRow, type LedgerRow } from "./db.ts";
+import { buildState, getFamily, kidBalance, LEDGER_COLS, nextSort, openGoal, toDevice, toEntry, type DeviceRow, type LedgerRow } from "./db.ts";
 import type { AppEnv } from "./env.ts";
 import { ApiFail, badRequest, notFound } from "./errors.ts";
 import { broadcast, connect, deviceTag, onlineDeviceIds, revokeDevice } from "./live.ts";
@@ -29,11 +30,29 @@ async function body<T extends z.ZodType>(c: C, schema: T): Promise<z.infer<T>> {
   return r.data;
 }
 
-/** Recompute state, push it to every socket (after an optional celebrate), and return it. */
-async function publish(c: C, celebrate?: CelebrateEvent): Promise<AppState> {
+/**
+ * Recompute state, push it to every socket (after an optional celebrate), and return it.
+ * The celebrate event is built from the fresh state so balances come from the same snapshot.
+ */
+async function publish(c: C, celebrate?: (state: AppState) => CelebrateEvent): Promise<AppState> {
   const state = await buildState(c.env.DB);
-  await broadcast(c.env, state, celebrate);
+  await broadcast(c.env, state, celebrate?.(state));
   return state;
+}
+
+/** Balances of `kidIds` (request order) from a state snapshot. */
+function kidBalances(state: AppState, kidIds: string[]): CelebrateEvent["kids"] {
+  const bal = new Map(state.kids.map((k) => [k.id, k.balance]));
+  return kidIds.map((kidId) => ({ kidId, newBalance: bal.get(kidId) ?? 0 }));
+}
+
+/** 404 unless every id is an existing kid. */
+async function requireKids(db: D1Database, kidIds: string[]): Promise<void> {
+  const r = await db
+    .prepare(`SELECT COUNT(*) AS n FROM kids WHERE id IN (${kidIds.map(() => "?").join(",")})`)
+    .bind(...kidIds)
+    .first<{ n: number }>();
+  if ((r?.n ?? 0) !== kidIds.length) throw notFound(kidIds.length > 1 ? "Kid not found (one or more)" : "Kid not found");
 }
 
 /** UPDATE helper for PATCH routes. `cols` maps body keys → column names; booleans become 0/1. */
@@ -78,7 +97,7 @@ app.notFound((c) => c.json({ error: "not_found" }, 404));
 
 app.use("*", async (c, next) => {
   await next();
-  if (c.res.status !== 101) c.header("cache-control", "no-store");
+  if (c.res.status !== 101 && !c.res.headers.has("cache-control")) c.header("cache-control", "no-store");
 });
 app.use("*", resolveAuth);
 
@@ -224,6 +243,83 @@ app.delete("/kids/:id", requireParent, async (c) => {
   return c.json(await publish(c));
 });
 
+/* ------------------------------------------------------------------ avatar shop */
+
+app.post("/kids/:id/items", requireParent, async (c) => {
+  const kidId = c.req.param("id");
+  const { itemId } = await body(c, S.BuyItemReq);
+  const item = SHOP_ITEMS.find((i) => i.id === itemId);
+  if (!item) throw notFound("Item not found");
+  const db = c.env.DB;
+  await requireKids(db, [kidId]);
+
+  const now = Date.now();
+  const entry: LedgerEntry = {
+    id: newId(), kidId, delta: -item.cost, reason: `Bought ${item.name} ${item.emoji}`, kind: "item",
+    choreId: null, rewardId: null, goalId: null, itemId: item.id, createdAt: now, undone: false,
+  };
+  // Balance and not-already-owned checks in the same statement as the insert, so double taps are safe.
+  const [ins] = await db.batch([
+    db
+      .prepare(
+        `INSERT INTO ledger (${LEDGER_COLS})
+         SELECT ?1, ?2, ?3, ?4, 'item', NULL, NULL, NULL, ?5, ?6, 0
+         WHERE (SELECT COALESCE(SUM(delta), 0) FROM ledger WHERE kid_id = ?2 AND undone = 0) >= ?7
+           AND NOT EXISTS (SELECT 1 FROM ledger WHERE kid_id = ?2 AND kind = 'item' AND item_id = ?5 AND undone = 0)`,
+      )
+      .bind(entry.id, kidId, entry.delta, entry.reason, item.id, now, item.cost),
+    // Wear it straight away if that slot is free (or holds an item whose purchase was undone).
+    db
+      .prepare(
+        `INSERT INTO kid_equipped (kid_id, slot, item_id)
+         SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM ledger WHERE id = ?4)
+         ON CONFLICT (kid_id, slot) DO UPDATE SET item_id = excluded.item_id
+         WHERE NOT EXISTS (SELECT 1 FROM ledger WHERE kid_id = kid_equipped.kid_id AND kind = 'item'
+                           AND item_id = kid_equipped.item_id AND undone = 0)`,
+      )
+      .bind(kidId, item.slot, item.id, entry.id),
+  ]);
+  if (!ins!.meta.changes) {
+    const owned = await db
+      .prepare("SELECT 1 FROM ledger WHERE kid_id = ? AND kind = 'item' AND item_id = ? AND undone = 0")
+      .bind(kidId, item.id)
+      .first();
+    if (owned) throw new ApiFail(409, "already_owned", `Already has the ${item.name}`);
+    const balance = await kidBalance(db, kidId);
+    throw new ApiFail(400, "insufficient_points", `Needs ${item.cost} points, has ${balance}`);
+  }
+
+  const state = await publish(c, (st) => {
+    const kids = kidBalances(st, [kidId]);
+    return { kidId, kind: "item", delta: entry.delta, reasons: [entry.reason], newBalance: kids[0]!.newBalance, kids, item, at: now };
+  });
+  return c.json({ entries: [entry], state } satisfies AwardRes);
+});
+
+app.put("/kids/:id/equipped", requireAny, async (c) => {
+  const kidId = c.req.param("id");
+  const { slot, itemId } = await body(c, S.EquipReq);
+  const db = c.env.DB;
+  await requireKids(db, [kidId]);
+  if (itemId === null) {
+    await db.prepare("DELETE FROM kid_equipped WHERE kid_id = ? AND slot = ?").bind(kidId, slot).run();
+  } else {
+    const item = SHOP_ITEMS.find((i) => i.id === itemId);
+    if (!item) throw notFound("Item not found");
+    if (item.slot !== (slot as ItemSlot)) throw badRequest(`${item.name} goes in the ${item.slot} slot`);
+    const owned = await db
+      .prepare("SELECT 1 FROM ledger WHERE kid_id = ? AND kind = 'item' AND item_id = ? AND undone = 0")
+      .bind(kidId, itemId)
+      .first();
+    if (!owned) throw new ApiFail(400, "not_owned", `Doesn't own the ${item.name} yet`);
+    await db
+      .prepare("INSERT INTO kid_equipped (kid_id, slot, item_id) VALUES (?, ?, ?) ON CONFLICT (kid_id, slot) DO UPDATE SET item_id = excluded.item_id")
+      .bind(kidId, slot, itemId)
+      .run();
+  }
+  return c.json(await publish(c));
+});
+
 /* ------------------------------------------------------------------ chores */
 
 app.post("/chores", requireParent, async (c) => {
@@ -280,8 +376,7 @@ app.delete("/rewards/:id", requireParent, async (c) => {
 app.post("/award", requireParent, async (c) => {
   const req = await body(c, S.AwardReq);
   const db = c.env.DB;
-  const kid = await db.prepare("SELECT id FROM kids WHERE id = ?").bind(req.kidId).first();
-  if (!kid) throw notFound("Kid not found");
+  await requireKids(db, req.kids);
 
   const choreIds = [...new Set(req.items.flatMap((i) => (i.choreId ? [i.choreId] : [])))];
   const chores = new Map<string, { title: string; points: number; kind: string; active: number }>();
@@ -293,52 +388,48 @@ app.post("/award", requireParent, async (c) => {
     for (const r of rows.results) chores.set(r.id, r);
   }
 
-  const now = Date.now();
-  const entries: LedgerEntry[] = [];
+  // What each kid gets (same list for every kid).
+  type Line = Pick<LedgerEntry, "delta" | "reason" | "kind" | "choreId">;
+  const lines: Line[] = [];
   for (const item of req.items) {
+    let line: Line;
     if (item.choreId) {
       const ch = chores.get(item.choreId);
       if (!ch) throw notFound(`Chore ${item.choreId} not found`);
       if (!ch.active) throw badRequest(`Chore "${ch.title}" is inactive`);
       const earn = ch.kind === "earn";
-      for (let n = 0; n < (item.count ?? 1); n++) {
-        entries.push({
-          id: newId(), kidId: req.kidId, delta: earn ? ch.points : -ch.points, reason: ch.title,
-          kind: earn ? "chore" : "deduct", choreId: item.choreId, rewardId: null, createdAt: now, undone: false,
-        });
-      }
+      line = { delta: earn ? ch.points : -ch.points, reason: ch.title, kind: earn ? "chore" : "deduct", choreId: item.choreId };
     } else {
       const delta = item.delta!;
-      for (let n = 0; n < (item.count ?? 1); n++) {
-        entries.push({
-          id: newId(), kidId: req.kidId, delta, reason: item.reason || (delta > 0 ? "Bonus" : "Adjustment"),
-          kind: "custom", choreId: null, rewardId: null, createdAt: now, undone: false,
-        });
-      }
+      line = { delta, reason: item.reason || (delta > 0 ? "Bonus" : "Adjustment"), kind: "custom", choreId: null };
     }
+    for (let n = 0; n < (item.count ?? 1); n++) lines.push(line);
   }
-  if (entries.length > 100) throw badRequest("Too many entries in one award");
+  if (lines.length * req.kids.length > 100) throw badRequest("Too many entries in one award");
+
+  const now = Date.now();
   // Strictly increasing createdAt within one award keeps `GET /api/ledger?before=` paging lossless.
-  entries.forEach((e, i) => (e.createdAt = now + i));
+  let seq = 0;
+  const entries: LedgerEntry[] = req.kids.flatMap((kidId) =>
+    lines.map((l) => ({ id: newId(), kidId, ...l, rewardId: null, goalId: null, itemId: null, createdAt: now + seq++, undone: false })),
+  );
 
   await db.batch(
     entries.map((e) =>
       db
-        .prepare(`INSERT INTO ledger (${LEDGER_COLS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`)
-        .bind(e.id, e.kidId, e.delta, e.reason, e.kind, e.choreId, e.rewardId, e.createdAt),
+        .prepare(`INSERT INTO ledger (${LEDGER_COLS}) VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, 0)`)
+        .bind(e.id, e.kidId, e.delta, e.reason, e.kind, e.choreId, e.createdAt),
     ),
   );
 
-  const net = entries.reduce((a, e) => a + e.delta, 0);
-  const celebrate: CelebrateEvent = {
-    kidId: req.kidId,
-    kind: net >= 0 ? "earn" : "deduct",
-    delta: net,
-    reasons: entries.map((e) => e.reason),
-    newBalance: await kidBalance(db, req.kidId),
-    at: now,
-  };
-  const state = await publish(c, celebrate);
+  const net = lines.reduce((a, l) => a + l.delta, 0);
+  const state = await publish(c, (st) => {
+    const kids = kidBalances(st, req.kids);
+    return {
+      kidId: req.kids[0]!, kind: net >= 0 ? "earn" : "deduct", delta: net, reasons: lines.map((l) => l.reason),
+      newBalance: kids[0]!.newBalance, kids, at: now,
+    };
+  });
   return c.json({ entries, state } satisfies AwardRes);
 });
 
@@ -357,13 +448,13 @@ app.post("/redeem", requireParent, async (c) => {
   const now = Date.now();
   const entry: LedgerEntry = {
     id: newId(), kidId, delta: -rw.cost, reason: `Redeemed ${rw.title}`, kind: "redeem",
-    choreId: null, rewardId, createdAt: now, undone: false,
+    choreId: null, rewardId, goalId: null, itemId: null, createdAt: now, undone: false,
   };
   // Balance check and insert in one statement so two taps can't overspend.
   const ins = await db
     .prepare(
       `INSERT INTO ledger (${LEDGER_COLS})
-       SELECT ?1, ?2, ?3, ?4, 'redeem', NULL, ?5, ?6, 0
+       SELECT ?1, ?2, ?3, ?4, 'redeem', NULL, ?5, NULL, NULL, ?6, 0
        WHERE (SELECT COALESCE(SUM(delta), 0) FROM ledger WHERE kid_id = ?2 AND undone = 0) >= ?7`,
     )
     .bind(entry.id, kidId, entry.delta, entry.reason, rewardId, now, rw.cost)
@@ -373,10 +464,10 @@ app.post("/redeem", requireParent, async (c) => {
     throw new ApiFail(400, "insufficient_points", `Needs ${rw.cost} points, has ${balance}`);
   }
 
-  const celebrate: CelebrateEvent = {
-    kidId, kind: "redeem", delta: entry.delta, reasons: [entry.reason], newBalance: await kidBalance(db, kidId), at: now,
-  };
-  const state = await publish(c, celebrate);
+  const state = await publish(c, (st) => {
+    const kids = kidBalances(st, [kidId]);
+    return { kidId, kind: "redeem", delta: entry.delta, reasons: [entry.reason], newBalance: kids[0]!.newBalance, kids, at: now };
+  });
   return c.json({ entries: [entry], state } satisfies AwardRes);
 });
 
@@ -408,6 +499,123 @@ app.get("/ledger", requireParent, async (c) => {
     .bind(...vals, limit)
     .all<LedgerRow>();
   return c.json({ entries: rows.results.map(toEntry) });
+});
+
+/* ------------------------------------------------------------------ team goal */
+
+app.post("/goal", requireParent, async (c) => {
+  const g = await body(c, S.GoalCreate);
+  // Insert only when no goal is open, in one statement, so two taps can't open two goals.
+  const r = await c.env.DB
+    .prepare(
+      `INSERT INTO team_goals (id, title, icon, target, created_at, completed_at)
+       SELECT ?, ?, ?, ?, ?, NULL WHERE NOT EXISTS (SELECT 1 FROM team_goals WHERE completed_at IS NULL)`,
+    )
+    .bind(newId(), g.title, g.icon, g.target, Date.now())
+    .run();
+  if (!r.meta.changes) throw new ApiFail(409, "goal_exists", "Finish or delete the current team goal first");
+  return c.json(await publish(c));
+});
+
+app.patch("/goal/:id", requireParent, async (c) => {
+  const p = await body(c, S.GoalPatch);
+  const db = c.env.DB;
+  const id = c.req.param("id");
+  if (!(await openGoal(db, id))) throw notFound("Team goal not found");
+  const sets: string[] = [];
+  const vals: unknown[] = [];
+  for (const [k, col] of [["title", "title"], ["icon", "icon"], ["target", "target"]] as const) {
+    if (p[k] === undefined) continue;
+    sets.push(`${col} = ?`);
+    vals.push(p[k]);
+  }
+  if (sets.length) {
+    const r = await db.prepare(`UPDATE team_goals SET ${sets.join(", ")} WHERE id = ? AND completed_at IS NULL`).bind(...vals, id).run();
+    if (!r.meta.changes) throw notFound("Team goal not found");
+  }
+  return c.json(await publish(c));
+});
+
+app.post("/goal/:id/contribute", requireParent, async (c) => {
+  const { kids: kidIds, points } = await body(c, S.ContributeReq);
+  const db = c.env.DB;
+  const goalId = c.req.param("id");
+  const goal = await openGoal(db, goalId);
+  if (!goal) throw notFound("Team goal not found");
+  await requireKids(db, kidIds);
+
+  const now = Date.now();
+  const reason = `Team goal: ${goal.title}`;
+  const entries: LedgerEntry[] = kidIds.map((kidId, i) => ({
+    id: newId(), kidId, delta: -points, reason, kind: "goal",
+    choreId: null, rewardId: null, goalId, itemId: null, createdAt: now + i, undone: false,
+  }));
+  // One statement inserts a row for every kid, or none at all: nothing is inserted if any listed
+  // kid's balance is below `points` or the goal is no longer open. The check runs in SQL, so
+  // double taps can't overspend. (SQLite evaluates the whole SELECT before inserting.)
+  const rows = JSON.stringify(entries.map((e) => ({ id: e.id, kid: e.kidId, at: e.createdAt })));
+  const ins = await db
+    .prepare(
+      `INSERT INTO ledger (${LEDGER_COLS})
+       SELECT json_extract(r.value, '$.id'), json_extract(r.value, '$.kid'), -?2, ?3, 'goal', NULL, NULL, ?4, NULL,
+              json_extract(r.value, '$.at'), 0
+       FROM json_each(?1) AS r
+       WHERE EXISTS (SELECT 1 FROM team_goals WHERE id = ?4 AND completed_at IS NULL)
+         AND NOT EXISTS (
+           SELECT 1 FROM json_each(?1) AS k
+           WHERE (SELECT COALESCE(SUM(delta), 0) FROM ledger WHERE kid_id = json_extract(k.value, '$.kid') AND undone = 0) < ?2
+         )`,
+    )
+    .bind(rows, points, reason, goalId)
+    .run();
+  if (ins.meta.changes !== entries.length) {
+    if (ins.meta.changes) throw new Error(`contribute inserted ${ins.meta.changes} of ${entries.length} rows`); // can't happen
+    if (!(await openGoal(db, goalId))) throw notFound("Team goal not found");
+    const short = await db
+      .prepare(
+        `SELECT k.name, COALESCE(SUM(l.delta), 0) AS b FROM kids k LEFT JOIN ledger l ON l.kid_id = k.id AND l.undone = 0
+         WHERE k.id IN (${kidIds.map(() => "?").join(",")}) GROUP BY k.id HAVING b < ?`,
+      )
+      .bind(...kidIds, points)
+      .all<{ name: string; b: number }>();
+    const who = short.results.map((r) => `${r.name} has ${r.b}`).join(", ");
+    throw new ApiFail(400, "insufficient_points", `Each kid needs ${points} points${who ? ` (${who})` : ""}`);
+  }
+
+  const state = await publish(c, (st) => {
+    const kids = kidBalances(st, kidIds);
+    const tg = st.teamGoal;
+    const saved = tg?.id === goalId ? tg.saved : 0;
+    return {
+      kidId: kidIds[0]!, kind: "goal", delta: -points, reasons: [reason], newBalance: kids[0]!.newBalance, kids,
+      goal: { id: goalId, title: goal.title, icon: goal.icon as Icon, saved, target: goal.target, reached: saved >= goal.target },
+      at: now,
+    };
+  });
+  return c.json({ entries, state } satisfies AwardRes);
+});
+
+app.post("/goal/:id/complete", requireParent, async (c) => {
+  const db = c.env.DB;
+  const id = c.req.param("id");
+  const r = await db.prepare("UPDATE team_goals SET completed_at = ? WHERE id = ? AND completed_at IS NULL").bind(Date.now(), id).run();
+  if (!r.meta.changes) {
+    // Already completed: idempotent. Unknown: 404.
+    if (!(await db.prepare("SELECT 1 FROM team_goals WHERE id = ?").bind(id).first())) throw notFound("Team goal not found");
+  }
+  return c.json(await publish(c));
+});
+
+app.delete("/goal/:id", requireParent, async (c) => {
+  const db = c.env.DB;
+  const id = c.req.param("id");
+  // Refund every kid (undo the contributions; history stays), then drop the goal. Open goal only.
+  const [, del] = await db.batch([
+    db.prepare("UPDATE ledger SET undone = 1 WHERE goal_id = ?1 AND EXISTS (SELECT 1 FROM team_goals WHERE id = ?1 AND completed_at IS NULL)").bind(id),
+    db.prepare("DELETE FROM team_goals WHERE id = ? AND completed_at IS NULL").bind(id),
+  ]);
+  if (!del!.meta.changes) throw notFound("Team goal not found");
+  return c.json(await publish(c));
 });
 
 /* ------------------------------------------------------------------ TV pairing & devices */

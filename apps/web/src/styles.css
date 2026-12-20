@@ -2149,3 +2149,499 @@ ul {
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------ multi-kid picker */
+
+.kid-pill {
+  position: relative;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.kid-pill:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.kid-pill:disabled {
+  opacity: 0.45;
+}
+
+.kid-pill.is-on {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.kid-pill__av {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.kid-pill__check {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  border: 2px solid var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: pop 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.2);
+  }
+}
+
+.kid-pill__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.kid-pill__name {
+  white-space: nowrap;
+}
+
+.kid-pill__sub {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.kid-pill.is-on .kid-pill__sub {
+  color: var(--ink);
+}
+
+.kid-pill--everyone {
+  min-width: 0;
+  padding-left: 10px;
+}
+
+.kid-pill--everyone.is-on {
+  background: var(--sun);
+}
+
+.kid-pill__stack {
+  display: inline-flex;
+}
+
+.kid-pill__stack .avatar + .avatar {
+  margin-left: -10px;
+}
+
+.kid-pill__stack .avatar {
+  box-shadow: 0 0 0 2px var(--panel);
+}
+
+.kid-pill--everyone.is-on .kid-pill__stack .avatar {
+  box-shadow: 0 0 0 2px var(--sun);
+}
+
+.kid-toggles--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kid-toggles--grid .kid-pill {
+  min-width: 0;
+  height: 60px;
+  border-radius: 20px;
+}
+
+.kid-toggles--grid .kid-pill--everyone {
+  grid-column: 1 / -1;
+  height: 52px;
+}
+
+.award__total {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 0 auto 8px;
+  padding: 4px 14px 4px 6px;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 0 0 2px var(--line);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.award__total strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.award__total-avs {
+  display: inline-flex;
+}
+
+.award__total-avs .avatar + .avatar {
+  margin-left: -8px;
+}
+
+.award__total-avs .avatar {
+  box-shadow: 0 0 0 2px var(--white);
+}
+
+.award-group-btn {
+  margin-top: 12px;
+  min-height: 52px;
+  border-radius: 18px;
+  gap: 8px;
+  font-weight: 800;
+}
+
+/* ------------------------------------------------------------------ team goal */
+
+.goal-card {
+  position: relative;
+  overflow: hidden;
+  margin-top: 18px;
+  padding: 16px 16px 16px;
+  border-radius: 26px;
+  background: #fff3d6;
+  border: 3px solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.goal-card.is-reached {
+  background: linear-gradient(160deg, #ffe08a 0%, #ffc23c 60%, #ffb020 100%);
+  animation: goal-wiggle 2.4s ease-in-out infinite;
+}
+
+@keyframes goal-wiggle {
+  0%, 86%, 100% {
+    transform: rotate(0);
+  }
+  90% {
+    transform: rotate(-1deg);
+  }
+  95% {
+    transform: rotate(1deg);
+  }
+}
+
+.goal-card__confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, #ff6b5b 0 4px, transparent 5px),
+    radial-gradient(circle, #3bb4ee 0 4px, transparent 5px),
+    radial-gradient(circle, #ffffff 0 3px, transparent 4px),
+    radial-gradient(circle, #1d8a4e 0 3px, transparent 4px),
+    radial-gradient(circle, #a66cff 0 4px, transparent 5px);
+  background-size: 90px 80px, 110px 70px, 70px 60px, 130px 90px, 100px 110px;
+  background-position: 10px 8px, 50px 30px, 30px 50px, 80px 12px, 0 40px;
+  opacity: 0.8;
+  animation: confetti-drift 6s linear infinite;
+}
+
+@keyframes confetti-drift {
+  to {
+    background-position: 10px 88px, 50px 100px, 30px 110px, 80px 102px, 0 150px;
+  }
+}
+
+.goal-card > *:not(.goal-card__confetti) {
+  position: relative;
+}
+
+.goal-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.goal-card__icon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.goal-card.is-reached .goal-card__icon {
+  animation: bounce 1s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  50% {
+    transform: translateY(-4px) rotate(-6deg);
+  }
+}
+
+.goal-card__titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.goal-card__eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #8a5a00;
+}
+
+.goal-card.is-reached .goal-card__eyebrow {
+  color: var(--ink);
+}
+
+.goal-card__title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+.goal-card__nums {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.goal-card.is-reached .goal-card__nums {
+  color: var(--ink);
+}
+
+.goal-card__nums strong {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.goal-card__togo {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.goal-bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin-top: 8px;
+  border-radius: 6px;
+  background: var(--white);
+  overflow: hidden;
+}
+
+.goal-bar--big {
+  height: 20px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  margin-top: 6px;
+}
+
+.goal-bar__seg {
+  display: block;
+  flex: none;
+  height: 100%;
+  transition: width 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.goal-chips {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.goal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 4px;
+  border-radius: 17px;
+  background: var(--white);
+  border: 2px solid var(--kid);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.goal-chip__pts {
+  font-family: var(--display);
+  color: color-mix(in srgb, var(--kid) 55%, #14212b);
+}
+
+.goal-card__hint,
+.goal-card__cheer {
+  margin-top: 12px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.goal-card__cheer {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.goal-card__btn {
+  margin-top: 14px;
+  gap: 8px;
+}
+
+.goal-card .btn--sun {
+  box-shadow: 0 4px 0 var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.goal-start {
+  margin-top: 18px;
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 24px;
+  border: 2px dashed #e0b44a;
+  background: #fffaf0;
+}
+
+.goal-start__icon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-6deg);
+}
+
+.goal-start__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.goal-start__title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.goal-start__sub {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.goal-start__btn {
+  margin-top: 12px;
+  gap: 6px;
+}
+
+.goal-sheet__done {
+  margin-top: 10px;
+  gap: 6px;
+  min-height: 48px;
+  border-radius: 16px;
+}
+
+.amount-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.amount-chip {
+  height: 52px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--white);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+  transition: transform 0.1s ease;
+}
+
+.amount-chip:last-child {
+  font-family: var(--body);
+  font-size: 15px;
+}
+
+.amount-chip:active {
+  transform: scale(0.96);
+}
+
+.amount-chip.is-on {
+  background: var(--sun);
+  border-color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.amount-other {
+  margin-top: 10px;
+}
+
+.chip-box {
+  --kid: var(--sun);
+}
+
+.chip-box__kid {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip-box .goal-bar {
+  margin-top: 10px;
+}
+
+.recent-card__goal {
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+
+.h-row__goal {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 0 -8px;
+  border-radius: 9px;
+  background: var(--kid-tint);
+  border: 2px solid var(--kid);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rewards__solo {
+  margin-top: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-card.is-reached,
+  .goal-card__confetti,
+  .goal-card.is-reached .goal-card__icon {
+    animation: none;
+  }
+}

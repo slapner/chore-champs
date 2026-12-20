@@ -1,9 +1,10 @@
 /**
  * DEV-ONLY in-memory mock of the Worker API (enable with `?mock=1` or VITE_MOCK=1 under `vite dev`).
  * Only reachable through a dynamic import guarded by import.meta.env.DEV, so it is not in production bundles.
- * Extra switches: `?mockSetup=1` (needs setup), `?mockLocked=1` (start locked; PIN 1234), `?mockEmpty=1` (no kids).
+ * Extra switches: `?mockSetup=1` (needs setup), `?mockLocked=1` (start locked; PIN 1234), `?mockEmpty=1` (no kids),
+ * `?mockNoGoal=1` (no team goal yet).
  */
-import type { AppState, AwardItem, Chore, Device, Kid, LedgerEntry, Reward } from "../../shared/contract";
+import type { AppState, AwardItem, Chore, Device, Icon, Kid, LedgerEntry, Reward, TeamGoal } from "../../shared/contract";
 
 const q = new URLSearchParams(location.search);
 const H = 3_600_000;
@@ -18,7 +19,8 @@ let bad = 0;
 
 const family = { name: "The Champs Crew", soundsOn: true, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone };
 
-let kids: Omit<Kid, "balance" | "weekEarned" | "weekByDay">[] =
+// Shop items/equipped (newer contract) are not mocked: every kid owns nothing.
+let kids: Omit<Kid, "balance" | "weekEarned" | "weekByDay" | "items" | "equipped">[] =
   q.get("mockEmpty") === "1"
     ? []
     : [
@@ -44,7 +46,7 @@ let rewards: Reward[] = [
 const devices: Device[] = [{ id: "d1", name: "Living room TV", createdAt: now0 - 50 * H, lastSeenAt: now0 - 20_000 }];
 
 const e = (kidId: string, delta: number, reason: string, ago: number, kind: LedgerEntry["kind"] = "chore"): LedgerEntry => ({
-  id: id(), kidId, delta, reason, kind, choreId: null, rewardId: null, createdAt: now0 - ago, undone: false,
+  id: id(), kidId, delta, reason, kind, choreId: null, rewardId: null, goalId: null, itemId: null, createdAt: now0 - ago, undone: false,
 });
 let ledger: LedgerEntry[] = kids.length
   ? [
@@ -59,6 +61,24 @@ let ledger: LedgerEntry[] = kids.length
 ledger.push(e("k2", 175, "Weekly chores", 50 * H), e("k3", 95, "Weekly chores", 50 * H), e("k1", 135, "Weekly chores", 50 * H));
 if (!kids.length) ledger = [];
 
+type GoalRow = Omit<TeamGoal, "saved" | "byKid">;
+let goals: GoalRow[] = [];
+const contrib = (kidId: string, points: number, g: GoalRow, ago: number): LedgerEntry => ({ ...e(kidId, -points, "Team goal: " + g.title, ago, "goal"), goalId: g.id });
+if (kids.length && q.get("mockNoGoal") !== "1") {
+  const g: GoalRow = { id: "g1", title: "Trip to the zoo", icon: "star", target: 500, createdAt: now0 - 30 * H, completedAt: null };
+  goals.push(g);
+  ledger.push(contrib("k1", 60, g, 28 * H), contrib("k2", 50, g, 27 * H), contrib("k3", 25, g, 3 * H), contrib("k2", 40, g, 2 * H));
+}
+
+function openGoal(): TeamGoal | null {
+  const g = goals.find((x) => x.completedAt === null);
+  if (!g) return null;
+  const per = new Map<string, number>();
+  for (const l of ledger) if (l.kind === "goal" && l.goalId === g.id && !l.undone) per.set(l.kidId, (per.get(l.kidId) ?? 0) - l.delta);
+  const byKid = [...per].filter(([, n]) => n > 0).map(([kidId, points]) => ({ kidId, points })).sort((a, b) => b.points - a.points);
+  return { ...g, saved: byKid.reduce((s, x) => s + x.points, 0), byKid };
+}
+
 function snapshot(): AppState {
   const live = ledger.filter((l) => !l.undone);
   const d = new Date();
@@ -70,10 +90,11 @@ function snapshot(): AppState {
       const week = mine.filter((l) => l.createdAt >= weekStart && l.delta > 0);
       const byDay = [0, 0, 0, 0, 0, 0, 0];
       for (const w of week) byDay[new Date(w.createdAt).getDay()] += w.delta;
-      return { ...k, balance: mine.reduce((s, l) => s + l.delta, 0), weekEarned: week.reduce((s, l) => s + l.delta, 0), weekByDay: byDay };
+      return { ...k, items: [], equipped: {}, balance: mine.reduce((s, l) => s + l.delta, 0), weekEarned: week.reduce((s, l) => s + l.delta, 0), weekByDay: byDay };
     }),
     chores: [...chores],
     rewards: [...rewards],
+    teamGoal: openGoal(),
     recent: [...ledger].filter((l) => l.reason !== "Starting balance" && l.reason !== "Weekly chores").sort((a, b) => b.createdAt - a.createdAt).slice(0, 30),
     serverTime: Date.now(),
   };
@@ -158,17 +179,53 @@ export async function mockFetch(path: string, method: string, body: unknown): Pr
     return json(snapshot());
   }
   if (p === "/award") {
-    const kidId = String(b.kidId);
+    const ids = Array.isArray(b.kidIds) ? (b.kidIds as string[]) : [String(b.kidId)];
+    if (!ids.length || ids.some((k) => !kids.find((x) => x.id === k))) return err(400, "bad_request", "Unknown kid");
     const created: LedgerEntry[] = [];
-    for (const it of b.items as AwardItem[]) {
-      if (it.choreId) {
-        const c = chores.find((x) => x.id === it.choreId)!;
-        for (let i = 0; i < (it.count ?? 1); i++)
-          created.push({ ...e(kidId, c.kind === "earn" ? c.points : -c.points, c.title, 0, c.kind === "earn" ? "chore" : "deduct"), choreId: c.id });
-      } else if (it.delta) created.push(e(kidId, it.delta, it.reason || (it.delta > 0 ? "Bonus" : "Adjustment"), 0, "custom"));
-    }
+    for (const kidId of ids)
+      for (const it of b.items as AwardItem[]) {
+        if (it.choreId) {
+          const c = chores.find((x) => x.id === it.choreId)!;
+          for (let i = 0; i < (it.count ?? 1); i++)
+            created.push({ ...e(kidId, c.kind === "earn" ? c.points : -c.points, c.title, 0, c.kind === "earn" ? "chore" : "deduct"), choreId: c.id });
+        } else if (it.delta) created.push(e(kidId, it.delta, it.reason || (it.delta > 0 ? "Bonus" : "Adjustment"), 0, "custom"));
+      }
     ledger.push(...created);
     return json({ entries: created, state: snapshot() });
+  }
+  if (p === "/goal" && method === "POST") {
+    if (openGoal()) return err(409, "goal_exists", "There’s already a team goal.");
+    goals.push({ id: id(), title: String(b.title), icon: b.icon as Icon, target: Number(b.target), createdAt: Date.now(), completedAt: null });
+    return json(snapshot());
+  }
+  if ((r = m(/^\/goal\/(\w+)\/contribute$/))) {
+    const g = goals.find((x) => x.id === r![1] && x.completedAt === null);
+    if (!g) return err(404, "not_found", "That goal is already finished.");
+    const ids = Array.isArray(b.kidIds) ? (b.kidIds as string[]) : [String(b.kidId)];
+    const pts = Number(b.points);
+    if (!(pts > 0) || !Number.isInteger(pts)) return err(400, "bad_request", "Points must be a whole number");
+    const snap = snapshot();
+    for (const k of ids) {
+      const kid = snap.kids.find((x) => x.id === k);
+      if (!kid) return err(400, "bad_request", "Unknown kid");
+      if (kid.balance < pts) return err(400, "insufficient_points", `${kid.name} doesn’t have enough points.`);
+    }
+    const created = ids.map((k) => contrib(k, pts, g, 0));
+    ledger.push(...created);
+    return json({ entries: created, state: snapshot() });
+  }
+  if ((r = m(/^\/goal\/(\w+)\/complete$/))) {
+    goals = goals.map((g) => (g.id === r![1] && g.completedAt === null ? { ...g, completedAt: Date.now() } : g));
+    return json(snapshot());
+  }
+  if ((r = m(/^\/goal\/(\w+)$/))) {
+    const g = goals.find((x) => x.id === r![1] && x.completedAt === null);
+    if (!g) return err(404, "not_found", "That goal is already finished.");
+    if (method === "DELETE") {
+      goals = goals.filter((x) => x.id !== g.id);
+      ledger = ledger.map((l) => (l.kind === "goal" && l.goalId === g.id ? { ...l, undone: true } : l));
+    } else goals = goals.map((x) => (x.id === g.id ? { ...x, ...(b as Partial<Pick<TeamGoal, "title" | "icon" | "target">>) } : x));
+    return json(snapshot());
   }
   if (p === "/redeem") {
     const rw = rewards.find((x) => x.id === b.rewardId)!;

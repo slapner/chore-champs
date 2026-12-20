@@ -4,8 +4,10 @@ import { api } from "../api/client";
 import { lockApp } from "../api/session";
 import { useAppState } from "../api/state";
 import { Avatar } from "../components/Avatar";
-import { UiIcon } from "../components/Icon";
+import { ChoreIcon, UiIcon } from "../components/Icon";
+import { TeamGoalSection } from "../components/TeamGoal";
 import { kidVars } from "../lib/kid";
+import { ledgerTitle } from "../lib/ledger";
 import { fmtPts, ordinal, signed, todayHeading, whenShort } from "../lib/format";
 import { Wordmark } from "./Unlock";
 
@@ -82,6 +84,15 @@ export function HomeScreen() {
         </ul>
       )}
 
+      {s.kids.length > 1 && (
+        <Link to="/award" className="btn btn--soft btn--block award-group-btn">
+          <UiIcon name="users" size={20} />
+          Award several kids at once
+        </Link>
+      )}
+
+      <TeamGoalSection state={s} />
+
       {s.kids.length > 0 && (
         <>
           <div className="section-head">
@@ -103,7 +114,10 @@ export function HomeScreen() {
                       {kid?.name ?? "—"} · {whenShort(e.createdAt, tz)}
                     </span>
                     <span className="recent-card__row">
-                      <span className="recent-card__reason">{e.reason}</span>
+                      <span className="recent-card__reason">
+                        {e.kind === "goal" && <ChoreIcon icon={s.teamGoal && s.teamGoal.id === e.goalId ? s.teamGoal.icon : "star"} size={15} strokeWidth={2.6} className="recent-card__goal" />}
+                        {ledgerTitle(e, s.teamGoal)}
+                      </span>
                       <span className={"delta " + (e.delta >= 0 ? "delta--pos" : "delta--neg")}>{signed(e.delta)}</span>
                     </span>
                   </li>

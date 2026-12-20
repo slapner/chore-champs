@@ -1,11 +1,20 @@
 package com.chorechamps.tv.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.chorechamps.tv.data.AppState
 import com.chorechamps.tv.data.LedgerEntry
+import com.chorechamps.tv.domain.isEmojiIcon
 
 /*
  * Stroke icons in a 24-unit box. Chore/reward paths come from Phone-Chores / Phone-Rewards
@@ -51,10 +60,35 @@ object IconPaths {
     fun of(key: String?): String = map[key] ?: map.getValue("star")
 }
 
+/**
+ * A chore/reward/goal icon. [key] is a drawn-icon key (stroked in [color]) or, per contract.ts,
+ * an emoji such as "🦷" — that renders as color emoji text (system emoji font) filling the same box.
+ */
 @Composable
 fun Icon(key: String?, color: Color, modifier: Modifier = Modifier, strokeWidth: Float = 2.2f) {
+    if (key != null && key !in IconPaths.map && isEmojiIcon(key)) {
+        EmojiIcon(key, modifier)
+        return
+    }
     val d = IconPaths.of(key)
     Canvas(modifier) { svg(24f) { path(d, stroke = color, strokeWidth = strokeWidth) } }
+}
+
+/** Emoji text centered in, and sized to, the box a drawn icon would take. */
+@Composable
+fun EmojiIcon(emoji: String, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val fit = if (maxHeight < maxWidth) maxHeight else maxWidth
+        val box = if (fit == Dp.Infinity) 24.dp else fit
+        // Emoji glyphs are drawn a bit larger than their font size; 0.8 keeps them inside the box.
+        val fontSize = with(LocalDensity.current) { (box * 0.8f).toSp() }
+        BasicText(
+            text = emoji,
+            style = TextStyle(fontSize = fontSize, lineHeight = fontSize, textAlign = TextAlign.Center, color = Color.Black),
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
 }
 
 /** Best icon for a ledger line: the chore's or reward's own icon, else by kind. */
@@ -63,6 +97,7 @@ fun iconFor(entry: LedgerEntry, state: AppState?): String {
     entry.rewardId?.let { id -> state?.rewards?.firstOrNull { it.id == id }?.let { return it.icon } }
     return when (entry.kind) {
         "redeem" -> "gift"
+        "goal" -> "target"
         "deduct" -> "alert"
         else -> if (entry.delta < 0) "alert" else "star"
     }
@@ -74,6 +109,7 @@ fun iconForReason(reason: String, kind: String, state: AppState?): String {
     state?.rewards?.firstOrNull { reason.contains(it.title, ignoreCase = true) }?.let { return it.icon }
     return when (kind) {
         "redeem" -> "gift"
+        "goal" -> "target"
         "deduct" -> "alert"
         else -> "star"
     }

@@ -5,8 +5,9 @@ import { useAppState, useRedeem, useStateMutation } from "../api/state";
 import { Avatar } from "../components/Avatar";
 import { ChoreIcon, UiIcon } from "../components/Icon";
 import { IconPicker, REWARD_ICON_ORDER } from "../components/IconPicker";
+import { TeamGoalSection } from "../components/TeamGoal";
 import { useToast } from "../components/Toast";
-import { ConfirmSheet, Sheet, Stepper, Toggle, useSheetParam } from "../components/ui";
+import { ConfirmSheet, gradedPoints, Sheet, Stepper, Toggle, useSheetParam } from "../components/ui";
 import { fmtPts, possessive, signed } from "../lib/format";
 import { kidVars } from "../lib/kid";
 
@@ -36,6 +37,9 @@ export function RewardsScreen() {
           Add reward
         </button>
       </header>
+
+      <TeamGoalSection state={data} />
+      {data.kids.length > 0 && <h2 className="h2 rewards__solo">Rewards for each kid</h2>}
 
       {rewards.length === 0 && <p className="muted-box">No rewards yet. Add something worth saving up for.</p>}
 
@@ -185,7 +189,7 @@ function RewardSheet({ open, reward, onClose }: { open: boolean; reward: Reward 
           <div className="grid-2">
             <div className="field">
               <span className="field__label">Cost</span>
-              <Stepper value={draft.cost} onChange={(cost) => setDraft({ ...draft, cost })} min={10} max={100000} step={draft.cost >= 1000 ? 100 : 50} label="cost" format={(v) => fmtPts(v)} />
+              <Stepper value={draft.cost} onChange={(cost) => setDraft({ ...draft, cost })} min={5} max={100000} next={gradedPoints} label="cost" format={(v) => fmtPts(v)} />
             </div>
             {reward && (
               <div className="field">

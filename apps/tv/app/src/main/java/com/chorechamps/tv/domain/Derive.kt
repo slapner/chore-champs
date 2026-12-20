@@ -1,9 +1,11 @@
 package com.chorechamps.tv.domain
 
 import com.chorechamps.tv.data.AppState
+import com.chorechamps.tv.data.CelebrateEvent
 import com.chorechamps.tv.data.Kid
 import com.chorechamps.tv.data.LedgerEntry
 import com.chorechamps.tv.data.Reward
+import com.chorechamps.tv.data.TeamGoal
 import java.text.NumberFormat
 import java.time.DayOfWeek
 import java.time.Instant
@@ -25,25 +27,14 @@ fun formatDelta(n: Int): String = when {
     else -> "0"
 }
 
+/** Kids in the family's chosen order (never by points: the TV shows no leaderboard). */
 fun orderedKids(state: AppState): List<Kid> = state.kids.sortedBy { it.sortOrder }
 
-/** Competition ranking by balance (ties share a rank: 1, 1, 3). */
-fun ranks(kids: List<Kid>): Map<String, Int> {
-    val sorted = kids.sortedByDescending { it.balance }
-    val out = HashMap<String, Int>()
-    sorted.forEachIndexed { i, k ->
-        out[k.id] = if (i > 0 && sorted[i - 1].balance == k.balance) out.getValue(sorted[i - 1].id) else i + 1
-    }
-    return out
-}
-
-/** The crown goes to a single clear leader with points, only when there is someone to beat. */
-fun leaderId(kids: List<Kid>): String? {
-    if (kids.size < 2) return null
-    val sorted = kids.sortedByDescending { it.balance }
-    val top = sorted[0]
-    return if (top.balance > 0 && top.balance > sorted[1].balance) top.id else null
-}
+/**
+ * An icon value is a drawn-icon key (all ASCII, see ICONS in contract.ts) or an emoji.
+ * Anything with a non-ASCII character is treated as emoji text; unknown ASCII keys fall back to a drawn icon.
+ */
+fun isEmojiIcon(value: String?): Boolean = !value.isNullOrBlank() && value.any { it.code > 0x7F }
 
 fun activeRewards(state: AppState): List<Reward> =
     state.rewards.filter { it.active && it.cost > 0 }.sortedWith(compareBy({ it.cost }, { it.sortOrder }))
@@ -124,3 +115,31 @@ fun groupReasons(reasons: List<String>): List<String> =
 
 /** Reconnect backoff: 1s, 2s, 4s … capped at 30s. */
 fun backoffMillis(attempt: Int): Long = (1000L shl attempt.coerceIn(0, 5)).coerceAtMost(30_000L)
+
+/* ---- Team goal ---- */
+
+fun teamGoalReached(goal: TeamGoal): Boolean = goal.target > 0 && goal.saved >= goal.target
+
+fun teamGoalFraction(saved: Int, target: Int): Float =
+    if (target <= 0) 1f else (saved.coerceAtLeast(0).toFloat() / target).coerceIn(0f, 1f)
+
+/** "350 to go!" / "Goal reached!". */
+fun teamGoalText(goal: TeamGoal): String =
+    if (teamGoalReached(goal)) "Goal reached!" else "${formatPoints((goal.target - goal.saved).coerceAtLeast(0))} to go!"
+
+/** Points each kid put in for a "goal" celebration (delta is negative there). */
+fun goalPointsEach(event: CelebrateEvent): Int = kotlin.math.abs(event.delta)
+
+/** Total points the whole celebration added to the goal. */
+fun goalPointsTotal(event: CelebrateEvent): Int = goalPointsEach(event) * event.crew.size
+
+/** Goal's saved total before this contribution. */
+fun goalPrevSaved(event: CelebrateEvent): Int =
+    ((event.goal?.saved ?: 0) - goalPointsTotal(event)).coerceAtLeast(0)
+
+/** "Milo", "Milo & June", "Milo, June & Theo". */
+fun joinNames(names: List<String>): String = when (names.size) {
+    0 -> ""
+    1 -> names[0]
+    else -> names.dropLast(1).joinToString(", ") + " & " + names.last()
+}

@@ -1,5 +1,5 @@
 import { QueryClient, useMutation, useQuery } from "@tanstack/react-query";
-import type { AppState, AwardReq, AwardRes, Device } from "../../shared/contract";
+import type { AppState, AwardReq, AwardRes, ContributeReq, Device } from "../../shared/contract";
 import { api, ApiFailure, type ApiOptions } from "./client";
 
 export const queryClient = new QueryClient({
@@ -59,6 +59,17 @@ export function useAward() {
 export function useRedeem() {
   return useMutation({
     mutationFn: (req: { kidId: string; rewardId: string }) => api<AwardRes>("/redeem", { method: "POST", body: req }),
+    onSuccess: (res) => {
+      applyState(res.state);
+      invalidateLedger();
+    },
+  });
+}
+
+/** Move points from one or more kids into the open team goal. */
+export function useContribute(goalId: string) {
+  return useMutation({
+    mutationFn: (req: ContributeReq) => api<AwardRes>(`/goal/${encodeURIComponent(goalId)}/contribute`, { method: "POST", body: req }),
     onSuccess: (res) => {
       applyState(res.state);
       invalidateLedger();

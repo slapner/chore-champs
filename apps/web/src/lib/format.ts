@@ -88,3 +88,9 @@ export function ordinal(n: number): string {
 export function possessive(name: string): string {
   return name.endsWith("s") ? `${name}\u2019` : `${name}\u2019s`;
 }
+
+/** "Milo" / "Milo & June" / "Milo, June & Theo" */
+export function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}`;
+}

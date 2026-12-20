@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,22 +27,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.chorechamps.tv.data.AppState
 import com.chorechamps.tv.data.Kid
+import com.chorechamps.tv.data.TeamGoal
 import com.chorechamps.tv.domain.clockDay
 import com.chorechamps.tv.domain.clockTime
 import com.chorechamps.tv.domain.formatDelta
 import com.chorechamps.tv.domain.formatPoints
 import com.chorechamps.tv.domain.goalText
-import com.chorechamps.tv.domain.leaderId
 import com.chorechamps.tv.domain.nextGoal
 import com.chorechamps.tv.domain.orderedKids
-import com.chorechamps.tv.domain.ranks
+import com.chorechamps.tv.domain.teamGoalReached
+import com.chorechamps.tv.domain.teamGoalText
 import com.chorechamps.tv.domain.tickerText
 import com.chorechamps.tv.domain.tickerTime
 import com.chorechamps.tv.domain.visibleRecent
@@ -65,6 +67,7 @@ import com.chorechamps.tv.ui.components.Txt
 import com.chorechamps.tv.ui.components.Wordmark
 import com.chorechamps.tv.ui.components.graphicsLayerTranslateY
 import com.chorechamps.tv.ui.components.rememberFrameMillis
+import com.chorechamps.tv.ui.components.sine
 import com.chorechamps.tv.ui.components.sticker
 import com.chorechamps.tv.ui.components.svg
 import com.chorechamps.tv.ui.components.wave
@@ -94,13 +97,18 @@ fun ScoreboardScreen(
     val offline = connection == Connection.Reconnecting && app != null
     Box(Modifier.fillMaxSize()) {
         FloatingDecor(ScoreboardDecor, animate = !offline)
-        Column(Modifier.fillMaxSize().padding(SafePadding), verticalArrangement = Arrangement.spacedBy(36.dp)) {
+        // The team-goal band costs ~100dp of height; the kid cards give it up (their ScaleToFit
+        // shrinks the content uniformly) and the gaps tighten so nothing clips at 1080p.
+        val teamGoal = app?.takeIf { !offline && it.kids.isNotEmpty() }?.teamGoal
+        val gap = if (teamGoal != null) 24.dp else 36.dp
+        Column(Modifier.fillMaxSize().padding(SafePadding), verticalArrangement = Arrangement.spacedBy(gap)) {
             ScoreHeader(app, offline, lastUpdated, onRewards)
             when {
                 app == null -> Connecting(Modifier.weight(1f))
                 app.kids.isEmpty() -> EmptyKids(Modifier.weight(1f))
                 else -> {
                     KidGrid(app, Modifier.weight(1f).alpha(if (offline) .62f else 1f), animate = !offline, onKid = onKid)
+                    if (teamGoal != null) TeamGoalBand(teamGoal, app)
                     if (offline) ReconnectingBanner() else Ticker(app)
                 }
             }
@@ -146,9 +154,8 @@ private fun ScoreHeader(app: AppState?, offline: Boolean, lastUpdated: Long?, on
 
 @Composable
 private fun KidGrid(app: AppState, modifier: Modifier, animate: Boolean, onKid: (String) -> Unit) {
+    // Family order (sortOrder), never by points: no ranks, crowns or leaders on the TV.
     val kids = orderedKids(app)
-    val rank = ranks(kids)
-    val leader = leaderId(kids)
     val time = rememberFrameMillis()
     val rows: List<List<Kid>> = when (kids.size) {
         in 1..3 -> listOf(kids)
@@ -163,9 +170,9 @@ private fun KidGrid(app: AppState, modifier: Modifier, animate: Boolean, onKid: 
                     val bob = { if (animate) -8f * wave(time.value, 3200, idx * 450) else 0f }
                     val cardMod = if (kids.size == 1) Modifier.width(760.dp) else Modifier.weight(1f)
                     if (kids.size <= 3) {
-                        TallKidCard(kid, app, rank[kid.id] ?: 1, kid.id == leader, cardMod, bob) { onKid(kid.id) }
+                        TallKidCard(kid, app, cardMod, bob) { onKid(kid.id) }
                     } else {
-                        CompactKidCard(kid, app, rank[kid.id] ?: 1, kid.id == leader, cardMod, big = kids.size == 4, bob = bob) { onKid(kid.id) }
+                        CompactKidCard(kid, app, cardMod, big = kids.size == 4, bob = bob) { onKid(kid.id) }
                     }
                 }
             }
@@ -174,35 +181,9 @@ private fun KidGrid(app: AppState, modifier: Modifier, animate: Boolean, onKid: 
 }
 
 @Composable
-fun RankBadge(rank: Int, color: Color, modifier: Modifier = Modifier, size: Int = 76) {
-    Box(
-        modifier.size(size.dp).sticker(999.dp, 6.dp).clip(CircleShape).background(color),
-        contentAlignment = Alignment.Center,
-    ) { Txt("#$rank", display(size * 40 / 76, CC.Dark, lineHeight = (size * 40 / 76).sp)) }
-}
-
-@Composable
-fun Crown(modifier: Modifier = Modifier) {
-    Canvas(modifier.size(110.dp, 84.dp)) {
-        svg(110f, 84f) {
-            path("M10 66 L6 20 L32 40 L55 8 L78 40 L104 20 L100 66 Z", fill = CC.Sunflower, stroke = CC.Dark, strokeWidth = 6f)
-            scope.drawRoundRect(
-                CC.Sunflower, topLeft = androidx.compose.ui.geometry.Offset(10f, 62f),
-                size = androidx.compose.ui.geometry.Size(90f, 14f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(7f, 7f),
-            )
-            rectStroke(10f, 62f, 90f, 14f, 7f, CC.Dark, 6f)
-            circle(55f, 44f, 7f, Color.White)
-        }
-    }
-}
-
-@Composable
 private fun TallKidCard(
     kid: Kid,
     app: AppState,
-    rank: Int,
-    leader: Boolean,
     modifier: Modifier,
     bob: () -> Float,
     onClick: () -> Unit,
@@ -210,7 +191,7 @@ private fun TallKidCard(
     val color = kid.colorValue
     val goal = nextGoal(kid.balance, app.rewards)
     FocusCard(onClick = onClick, modifier = modifier.fillMaxSize()) {
-        ScaleToFit(716.dp) { Box(Modifier.fillMaxSize()) {
+        ScaleToFit(716.dp) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -236,9 +217,7 @@ private fun TallKidCard(
                 }
             }
         }
-        RankBadge(rank, color, Modifier.padding(start = 28.dp, top = 28.dp))
-        if (leader) Crown(Modifier.align(Alignment.TopCenter).offset(x = 89.dp, y = 14.dp).rotate(16f))
-        } }
+        }
     }
 }
 
@@ -246,8 +225,6 @@ private fun TallKidCard(
 private fun CompactKidCard(
     kid: Kid,
     app: AppState,
-    rank: Int,
-    leader: Boolean,
     modifier: Modifier,
     big: Boolean,
     bob: () -> Float,
@@ -257,7 +234,7 @@ private fun CompactKidCard(
     val goal = nextGoal(kid.balance, app.rewards)
     val circle = if (big) 210 else 150
     FocusCard(onClick = onClick, modifier = modifier.fillMaxSize()) {
-        ScaleToFit(if (big) 384.dp else 364.dp) { Box(Modifier.fillMaxSize()) {
+        ScaleToFit(if (big) 384.dp else 364.dp) {
         Row(
             Modifier.fillMaxSize().padding(start = 32.dp, end = 32.dp, top = 28.dp, bottom = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -283,9 +260,81 @@ private fun CompactKidCard(
                 }
             }
         }
-        RankBadge(rank, color, Modifier.padding(start = 20.dp, top = 20.dp), size = 64)
-        if (leader) Crown(Modifier.padding(start = (32 + circle - 70).dp, top = 4.dp).rotate(16f))
-        } }
+        }
+    }
+}
+
+/** Compact scoreboard band for the shared team goal: icon, title, kid-colored progress, "N to go!". */
+@Composable
+fun TeamGoalBand(goal: TeamGoal, app: AppState, modifier: Modifier = Modifier, height: Dp = 92.dp) {
+    val reached = teamGoalReached(goal)
+    val time = rememberFrameMillis()
+    Row(
+        modifier.fillMaxWidth().height(height).sticker(height / 2, 8.dp).clip(RoundedCornerShape(height / 2)).background(CC.Raised)
+            .padding(start = 12.dp, end = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(22.dp),
+    ) {
+        Box(
+            Modifier.size(height - 20.dp)
+                .graphicsLayer {
+                    val t = time.value
+                    rotationZ = if (reached) 10f * sine(t, 900) else 6f * sine(t, 3000)
+                    val s = if (reached) 1f + 0.08f * wave(t, 900) else 1f
+                    scaleX = s; scaleY = s
+                }
+                .clip(CircleShape).background(CC.Sunflower),
+            contentAlignment = Alignment.Center,
+        ) { Icon(goal.icon, CC.Dark, Modifier.size((height - 20.dp) * 0.6f), 2.4f) }
+        Column(Modifier.width(400.dp)) {
+            Txt("TEAM GOAL", body(22, CC.Muted, FontWeight.ExtraBold).copy(letterSpacing = 2.sp))
+            Txt(goal.title, display(40, lineHeight = 44.sp), minSize = 26)
+        }
+        TeamGoalBar(goal, app, Modifier.weight(1f), barHeight = 36.dp)
+        Txt(
+            "${formatPoints(goal.saved)} / ${formatPoints(goal.target)}",
+            display(36, lineHeight = 40.sp),
+        )
+        Pill(
+            teamGoalText(goal),
+            if (reached) CC.Mint else CC.Sunflower,
+            display(34, CC.Dark, lineHeight = 40.sp),
+            modifier = Modifier.graphicsLayer {
+                if (reached) {
+                    val s = 1f + 0.06f * wave(time.value, 900)
+                    scaleX = s; scaleY = s
+                }
+            },
+            padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp, vertical = 6.dp),
+        )
+    }
+}
+
+/** Progress track filled with one segment per contributing kid (in their color), sized by points. */
+@Composable
+fun TeamGoalBar(goal: TeamGoal, app: AppState, modifier: Modifier = Modifier, barHeight: Dp = 36.dp) {
+    val kids = app.kids.associateBy { it.id }
+    // Segments in family order (not biggest-first): no leaderboard feel.
+    val order = app.kids.withIndex().associate { (i, k) -> k.id to (k.sortOrder to i) }
+    val shares = goal.byKid.filter { it.points > 0 }
+        .sortedWith(compareBy({ order[it.kidId]?.first ?: Int.MAX_VALUE }, { order[it.kidId]?.second ?: Int.MAX_VALUE }))
+    val sharesTotal = shares.sumOf { it.points }
+    // Scale against the target, or against what was saved once the goal is passed.
+    val denom = maxOf(goal.target, goal.saved, sharesTotal, 1).toFloat()
+    Row(modifier.fillMaxWidth().height(barHeight).clip(CircleShape).background(CC.Ground)) {
+        if (shares.isNotEmpty()) {
+            shares.forEach { sh ->
+                Box(
+                    Modifier.fillMaxHeight().weight(sh.points / denom)
+                        .background(kids[sh.kidId]?.colorValue ?: CC.Muted),
+                )
+            }
+        } else if (goal.saved > 0) {
+            Box(Modifier.fillMaxHeight().weight(goal.saved / denom).background(CC.Sunflower))
+        }
+        val used = if (shares.isNotEmpty()) sharesTotal else goal.saved.coerceAtLeast(0)
+        val rest = (denom - used) / denom
+        if (rest > 0.0001f) Spacer(Modifier.fillMaxHeight().weight(rest))
     }
 }
 

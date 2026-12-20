@@ -11,6 +11,8 @@ export default defineConfig({
       config: true,
       miniflare: {
         bindings: { TEST_MIGRATIONS: await readD1Migrations(path.join(root, "migrations")) },
+        // Empty scratch database for test/migrations.test.ts (applies migrations one at a time).
+        d1Databases: ["MIGRATION_DB"],
       },
     })),
   ],

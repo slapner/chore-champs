@@ -4,10 +4,11 @@ import { useSearchParams } from "react-router";
 import type { LedgerEntry } from "../../shared/contract";
 import { api, errorMessage } from "../api/client";
 import { undoEntries, useAppState } from "../api/state";
-import { UiIcon } from "../components/Icon";
+import { ChoreIcon, UiIcon } from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { dayKey, dayLabel, fmtTime, signed } from "../lib/format";
 import { kidVars } from "../lib/kid";
+import { ledgerTitle } from "../lib/ledger";
 
 const PAGE = 50;
 
@@ -84,7 +85,8 @@ export function HistoryScreen() {
     try {
       await undoEntries([e.id]);
       setOpenRow(null);
-      toast({ message: `Undid “${e.reason}”`, tone: "info" });
+      const who = kidById.get(e.kidId)?.name;
+      toast({ message: e.kind === "goal" ? `Gave ${-e.delta} pts back${who ? ` to ${who}` : ""}` : `Undid “${e.reason}”`, tone: "info" });
     } catch (err) {
       toast({ message: errorMessage(err), tone: "error" });
     } finally {
@@ -137,6 +139,8 @@ export function HistoryScreen() {
               {g.rows.map((e) => {
                 const kid = kidById.get(e.kidId);
                 const open = openRow === e.id && !e.undone;
+                const title = ledgerTitle(e, state.teamGoal);
+                const isGoal = e.kind === "goal";
                 return (
                   <li key={e.id} className={"h-row" + (open ? " is-open" : "") + (e.undone ? " is-undone" : "")}>
                     <button
@@ -144,11 +148,17 @@ export function HistoryScreen() {
                       className="h-row__main"
                       onClick={() => setOpenRow(open ? null : e.id)}
                       aria-expanded={e.undone ? undefined : open}
-                      aria-label={`${e.reason}, ${kid?.name ?? "kid"}, ${signed(e.delta)} points, ${fmtTime(e.createdAt, tz)}${e.undone ? ", undone" : ""}`}
+                      aria-label={`${title}, ${kid?.name ?? "kid"}, ${signed(e.delta)} points, ${fmtTime(e.createdAt, tz)}${e.undone ? ", undone" : ""}`}
                     >
-                      <span className="dot" style={{ background: kid?.color ?? "#5A6B78" }} />
+                      {isGoal ? (
+                        <span className="h-row__goal" style={kidVars(kid?.color ?? "#5A6B78")} aria-hidden="true">
+                          <ChoreIcon icon={state.teamGoal && state.teamGoal.id === e.goalId ? state.teamGoal.icon : "star"} size={16} strokeWidth={2.6} />
+                        </span>
+                      ) : (
+                        <span className="dot" style={{ background: kid?.color ?? "#5A6B78" }} />
+                      )}
                       <span className="h-row__text">
-                        <span className="h-row__title">{e.reason}</span>
+                        <span className="h-row__title">{title}</span>
                         <span className="h-row__sub">
                           {kid?.name ?? "Removed kid"} · {fmtTime(e.createdAt, tz)}
                           {e.undone ? " · undone" : ""}
