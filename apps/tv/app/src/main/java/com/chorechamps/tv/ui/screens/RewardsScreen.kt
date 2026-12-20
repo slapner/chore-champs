@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -39,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.chorechamps.tv.data.AppState
@@ -108,8 +111,19 @@ fun RewardsScreen(app: AppState, onBack: () -> Unit, onRedeem: suspend (kidId: S
                 // Lowest to highest points, read top to bottom: the cheapest rewards first (left to
                 // right), then the most expensive one as the big goal at the bottom.
                 val big = rewards.last()
-                val others = rewards.dropLast(1).take(4)
-                if (others.isNotEmpty()) {
+                val others = rewards.dropLast(1)
+                if (others.size > 4) {
+                    // Every reward stays reachable: the row scrolls with the D-pad, and the next card peeks in.
+                    LazyRow(
+                        Modifier.fillMaxWidth().weight(1f).padding(bottom = 10.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(32.dp),
+                    ) {
+                        items(others, key = { it.id }) { r ->
+                            RewardCard(r, kids, Modifier.width(380.dp).fillMaxHeight(), onClick = { pickingId = r.id })
+                        }
+                    }
+                } else if (others.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth().weight(1f).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                         others.forEach { r -> RewardCard(r, kids, Modifier.weight(1f).fillMaxHeight(), onClick = { pickingId = r.id }) }
                         repeat(4 - others.size) { Spacer(Modifier.weight(1f)) }
@@ -434,7 +448,7 @@ private fun RewardCard(reward: Reward, kids: List<Kid>, modifier: Modifier, onCl
         }
         if (can.isNotEmpty()) {
             Row(
-                Modifier.offset(x = 80.dp, y = (-30).dp).rotate(3f).sticker(999.dp, 6.dp).clip(CircleShape).background(Color.White)
+                Modifier.zIndex(2f).offset(x = 80.dp, y = (-30).dp).rotate(3f).sticker(999.dp, 6.dp).clip(CircleShape).background(Color.White)
                     .padding(start = 18.dp, end = 22.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
