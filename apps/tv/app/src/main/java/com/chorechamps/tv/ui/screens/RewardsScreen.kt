@@ -91,15 +91,19 @@ fun RewardsScreen(app: AppState, onBack: () -> Unit) {
                     Txt("Add some in the Chore Champs app on your phone.", body(36, CC.Muted))
                 }
             } else {
+                // Lowest to highest points, read top to bottom: the cheapest rewards first (left to
+                // right), then the most expensive one as the big goal at the bottom.
                 val big = rewards.last()
-                BigGoal(big, kids, Modifier.fillMaxWidth().height(340.dp))
                 val others = rewards.dropLast(1).take(4)
                 if (others.isNotEmpty()) {
-                    Row(Modifier.fillMaxWidth().weight(1f).padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                    Row(Modifier.fillMaxWidth().weight(1f).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                         others.forEach { RewardCard(it, kids, Modifier.weight(1f).fillMaxHeight()) }
                         repeat(4 - others.size) { Spacer(Modifier.weight(1f)) }
                     }
+                } else {
+                    Spacer(Modifier.weight(1f))
                 }
+                BigGoal(big, kids, Modifier.fillMaxWidth().height(340.dp))
             }
         }
     }
