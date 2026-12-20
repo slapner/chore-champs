@@ -68,7 +68,8 @@ export interface Reward {
   sortOrder: number;
 }
 
-export type LedgerKind = "chore" | "deduct" | "custom" | "redeem";
+/** "goal" = points a kid moved from their balance into the team goal (delta < 0). */
+export type LedgerKind = "chore" | "deduct" | "custom" | "redeem" | "goal";
 
 export interface LedgerEntry {
   id: string;
@@ -78,8 +79,30 @@ export interface LedgerEntry {
   kind: LedgerKind;
   choreId: string | null;
   rewardId: string | null;
+  /** Set when kind = "goal". */
+  goalId: string | null;
   createdAt: number;
   undone: boolean;
+}
+
+/**
+ * A shared goal every kid can put points into (e.g. "Trip to the zoo").
+ * At most one goal is open (completedAt = null) at a time.
+ * Contributing moves points out of a kid's balance (ledger kind "goal", negative delta);
+ * undoing that ledger entry gives the points back. weekEarned is unaffected.
+ */
+export interface TeamGoal {
+  id: string;
+  title: string;
+  icon: Icon;
+  target: number; // positive
+  /** Derived: sum of non-undone contributions (positive number). May exceed target. */
+  saved: number;
+  /** Derived: per-kid non-undone contribution totals, only kids with > 0, sorted by points desc. */
+  byKid: { kidId: string; points: number }[];
+  createdAt: number;
+  /** Set when the parent marks the goal done ("We did it!"). Done goals are not in AppState. */
+  completedAt: number | null;
 }
 
 export interface Device {
@@ -97,6 +120,8 @@ export interface AppState {
   kids: Kid[]; // sorted by sortOrder
   chores: Chore[]; // sorted by sortOrder, includes inactive
   rewards: Reward[]; // sorted by sortOrder, includes inactive
+  /** The open team goal, or null if there is none. */
+  teamGoal: TeamGoal | null;
   recent: LedgerEntry[]; // newest first, last 30, includes undone (flagged)
   serverTime: number;
 }
@@ -130,10 +155,17 @@ export interface AppState {
  *   PATCH  /api/rewards/:id { title?, cost?, icon?, active?, sortOrder? } -> AppState
  *   DELETE /api/rewards/:id                                      -> AppState
  *
- *   POST   /api/award    AwardReq                                 -> AwardRes
+ *   POST   /api/award    AwardReq                                 -> AwardRes  (one or many kids; same items for each)
  *   POST   /api/redeem   { kidId, rewardId }                      -> AwardRes  (400 "insufficient_points" if balance < cost)
  *   POST   /api/ledger/:id/undo                                  -> AppState  (toggles undone=true; idempotent)
  *   GET    /api/ledger?kidId=&before=<ms>&limit=<n≤100>           -> { entries: LedgerEntry[] } newest first
+ *
+ *   Team goal:
+ *   POST   /api/goal     { title, icon, target }                  -> AppState  (409 "goal_exists" if one is open)
+ *   PATCH  /api/goal/:id { title?, icon?, target? }               -> AppState  (open goal only)
+ *   POST   /api/goal/:id/contribute ContributeReq                -> AwardRes  (400 "insufficient_points" if any kid's balance < points; all-or-nothing)
+ *   POST   /api/goal/:id/complete                                -> AppState  (sets completedAt; allowed any time)
+ *   DELETE /api/goal/:id                                         -> AppState  (open goal only; marks its contributions undone = refunds kids)
  *
  *   TV pairing:
  *   POST   /api/pair/start                                       -> PairStartRes   (no auth; TV calls this)
@@ -170,12 +202,21 @@ export interface AwardItem {
 }
 
 export interface AwardReq {
-  kidId: string;
+  /** Give exactly one of kidId / kidIds. kidIds: 1–20 distinct kids, each gets every item. */
+  kidId?: string;
+  kidIds?: string[];
   items: AwardItem[]; // ≥1
 }
 
+export interface ContributeReq {
+  /** Give exactly one of kidId / kidIds. Each kid puts in `points`. */
+  kidId?: string;
+  kidIds?: string[];
+  points: number; // positive integer, ≤ 100000
+}
+
 export interface AwardRes {
-  entries: LedgerEntry[]; // the entries created (one per chore×count / custom item)
+  entries: LedgerEntry[]; // the entries created (one per kid × chore×count / custom item)
   state: AppState;
 }
 
@@ -197,10 +238,15 @@ export type LiveMessage =
   | { type: "revoked" }; // device token revoked; TV should drop to pairing screen
 
 export interface CelebrateEvent {
+  /** The first (or only) kid. */
   kidId: string;
-  kind: "earn" | "deduct" | "redeem";
-  delta: number; // net delta of the whole award request
-  reasons: string[]; // e.g. ["Empty dishwasher", "Feed the dog"]
-  newBalance: number;
+  kind: "earn" | "deduct" | "redeem" | "goal";
+  delta: number; // net delta PER KID of the whole request (for "goal": minus the points each kid put in)
+  reasons: string[]; // per kid, e.g. ["Empty dishwasher", "Feed the dog"]
+  newBalance: number; // of kidId
+  /** Every kid in the request, in request order, including kidId. Length ≥ 1. */
+  kids: { kidId: string; newBalance: number }[];
+  /** kind = "goal" only: the goal after the contribution. reached = saved >= target. */
+  goal?: { id: string; title: string; icon: Icon; saved: number; target: number; reached: boolean };
   at: number;
 }
