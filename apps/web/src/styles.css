@@ -1391,13 +1391,22 @@ ul {
 
 .custom-row {
   margin-top: 14px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.custom-row__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 8px 8px 16px;
-  border-radius: 18px;
-  background: var(--panel);
+}
+
+.custom-row__reason {
+  margin: 8px 0 0;
+  height: 46px;
+  font-size: 16px;
 }
 
 .custom-row__title {

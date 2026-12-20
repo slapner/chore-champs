@@ -22,6 +22,7 @@ export function AwardScreen() {
   const toast = useToast();
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [custom, setCustom] = useState(0);
+  const [customReason, setCustomReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   // Arriving from a kid's card preselects that kid; /award alone starts with nobody picked.
   const [selected, setSelected] = useState<string[]>(() => (kidId ? [kidId] : []));
@@ -74,12 +75,13 @@ export function AwardScreen() {
   const clear = () => {
     setCounts({});
     setCustom(0);
+    setCustomReason("");
     setError(null);
   };
 
   const submit = () => {
     const items: AwardItem[] = Object.entries(counts).map(([choreId, count]) => ({ choreId, count }));
-    if (custom !== 0) items.push({ delta: custom, reason: custom > 0 ? "Bonus" : "Adjustment" });
+    if (custom !== 0) items.push({ delta: custom, reason: customReason.trim() || (custom > 0 ? "Bonus" : "Adjustment") });
     if (!items.length || !picked.length) return;
     setError(null);
     const ids0 = picked.map((k) => k.id);
@@ -208,11 +210,24 @@ export function AwardScreen() {
       )}
 
       <div className="custom-row">
-        <div>
-          <div className="custom-row__title">Custom</div>
-          <div className="custom-row__sub">Bonus or fix-up, steps of 5</div>
+        <div className="custom-row__head">
+          <div>
+            <div className="custom-row__title">Custom</div>
+            <div className="custom-row__sub">Bonus or fix-up, steps of 5</div>
+          </div>
+          <Stepper value={custom} onChange={setCustom} step={5} min={-1000} max={1000} label="custom points" format={signed} tone={custom > 0 ? "earn" : custom < 0 ? "deduct" : "neutral"} />
         </div>
-        <Stepper value={custom} onChange={setCustom} step={5} min={-1000} max={1000} label="custom points" format={signed} tone={custom > 0 ? "earn" : custom < 0 ? "deduct" : "neutral"} />
+        {custom !== 0 && (
+          <input
+            className="input custom-row__reason"
+            value={customReason}
+            onChange={(e) => setCustomReason(e.target.value)}
+            maxLength={60}
+            enterKeyHint="done"
+            aria-label="What are the custom points for?"
+            placeholder={custom > 0 ? "What's it for? e.g. Helped Grandma" : "What's it for? e.g. Left a mess"}
+          />
+        )}
       </div>
 
       {error && (
