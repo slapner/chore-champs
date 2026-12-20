@@ -3,7 +3,7 @@ import type { Chore, Icon } from "../../shared/contract";
 import { errorMessage } from "../api/client";
 import { useAppState, useStateMutation } from "../api/state";
 import { ChoreIcon, UiIcon } from "../components/Icon";
-import { CHORE_ICON_ORDER, IconPicker } from "../components/IconPicker";
+import { CHORE_ICON_ORDER, IconPicker, useIconAuto } from "../components/IconPicker";
 import { useToast } from "../components/Toast";
 import { ConfirmSheet, Segmented, Sheet, Stepper, Toggle, useSheetParam } from "../components/ui";
 import { signed } from "../lib/format";
@@ -79,6 +79,7 @@ function ChoreSheet({ open, chore, onClose }: { open: boolean; chore: Chore | nu
   const [draft, setDraft] = useState<ChoreDraft>(() => (chore ? { title: chore.title, points: chore.points, kind: chore.kind, icon: chore.icon } : { title: "", points: 10, kind: "earn", icon: "broom" }));
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const auto = useIconAuto(chore !== null);
   const save = useStateMutation((d: ChoreDraft) => (chore ? { path: `/chores/${chore.id}`, method: "PATCH", body: d } : { path: "/chores", method: "POST", body: d }));
   const del = useStateMutation(() => ({ path: `/chores/${chore!.id}`, method: "DELETE" }));
 
@@ -104,11 +105,24 @@ function ChoreSheet({ open, chore, onClose }: { open: boolean; chore: Chore | nu
         <form onSubmit={submit} className="sheet__form">
           <label className="field">
             <span className="field__label">Title</span>
-            <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} maxLength={40} placeholder="Water the plants" />
+            <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value, icon: auto.iconFor(e.target.value, draft.icon) })} maxLength={40} placeholder="Water the plants" />
           </label>
           <div className="field">
             <span className="field__label">Icon</span>
-            <IconPicker value={draft.icon} onChange={(icon: Icon) => setDraft({ ...draft, icon })} prefer={CHORE_ICON_ORDER} />
+            <IconPicker
+              value={draft.icon}
+              text={draft.title}
+              fallback={CHORE_ICON_ORDER}
+              auto={!auto.manual}
+              onPick={(icon: Icon) => {
+                auto.setManual(true);
+                setDraft({ ...draft, icon });
+              }}
+              onAuto={(top) => {
+                auto.setManual(false);
+                if (top) setDraft({ ...draft, icon: top });
+              }}
+            />
           </div>
           <div className="grid-2">
             <div className="field">

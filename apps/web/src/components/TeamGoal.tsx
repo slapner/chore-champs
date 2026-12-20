@@ -6,12 +6,12 @@ import { fmtPts, joinNames, signed } from "../lib/format";
 import { kidVars } from "../lib/kid";
 import { Avatar } from "./Avatar";
 import { ChoreIcon, UiIcon } from "./Icon";
-import { IconPicker } from "./IconPicker";
+import { IconPicker, useIconAuto } from "./IconPicker";
 import { KidToggles } from "./KidToggles";
 import { useToast } from "./Toast";
 import { ConfirmSheet, gradedPoints, Sheet, Stepper, useSheetParam } from "./ui";
 
-export const GOAL_ICON_ORDER: readonly Icon[] = ["star", "icecream", "pizza", "film", "game", "lego", "gift", "car", "heart", "moon", "plant", "dog"];
+export const GOAL_ICON_ORDER: readonly Icon[] = ["star", "🦁", "🏖️", "🎢", "icecream", "pizza", "film", "🏕️", "game", "gift", "car", "heart"];
 const QUICK = [5, 10, 25, 50] as const;
 const SUN = "#FFC23C";
 
@@ -167,6 +167,7 @@ function GoalSheet({ open, goal, onClose }: { open: boolean; goal: TeamGoal | nu
   const [draft, setDraft] = useState<GoalDraft>(() => (goal ? { title: goal.title, icon: goal.icon, target: goal.target } : { title: "", icon: "star", target: 500 }));
   const [confirm, setConfirm] = useState<"delete" | "done" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const auto = useIconAuto(goal !== null);
   const save = useStateMutation((d: GoalDraft) => (goal ? { path: `/goal/${encodeURIComponent(goal.id)}`, method: "PATCH", body: d } : { path: "/goal", method: "POST", body: d }));
   const del = useStateMutation(() => ({ path: `/goal/${encodeURIComponent(goal!.id)}`, method: "DELETE" }));
   const complete = useStateMutation(() => ({ path: `/goal/${encodeURIComponent(goal!.id)}/complete`, method: "POST" }));
@@ -193,11 +194,24 @@ function GoalSheet({ open, goal, onClose }: { open: boolean; goal: TeamGoal | nu
         <form onSubmit={submit} className="sheet__form">
           <label className="field">
             <span className="field__label">What are you saving for?</span>
-            <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} maxLength={40} placeholder="Trip to the zoo" />
+            <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value, icon: auto.iconFor(e.target.value, draft.icon) })} maxLength={40} placeholder="Trip to the zoo" />
           </label>
           <div className="field">
             <span className="field__label">Icon</span>
-            <IconPicker value={draft.icon} onChange={(icon: Icon) => setDraft({ ...draft, icon })} prefer={GOAL_ICON_ORDER} />
+            <IconPicker
+              value={draft.icon}
+              text={draft.title}
+              fallback={GOAL_ICON_ORDER}
+              auto={!auto.manual}
+              onPick={(icon: Icon) => {
+                auto.setManual(true);
+                setDraft({ ...draft, icon });
+              }}
+              onAuto={(top) => {
+                auto.setManual(false);
+                if (top) setDraft({ ...draft, icon: top });
+              }}
+            />
           </div>
           <div className="field">
             <span className="field__label">Target</span>

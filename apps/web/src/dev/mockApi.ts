@@ -2,7 +2,7 @@
  * DEV-ONLY in-memory mock of the Worker API (enable with `?mock=1` or VITE_MOCK=1 under `vite dev`).
  * Only reachable through a dynamic import guarded by import.meta.env.DEV, so it is not in production bundles.
  * Extra switches: `?mockSetup=1` (needs setup), `?mockLocked=1` (start locked; PIN 1234), `?mockEmpty=1` (no kids),
- * `?mockNoGoal=1` (no team goal yet).
+ * `?mockNoGoal=1` (no team goal yet), `?mockItem=1` (one "item" ledger row).
  */
 import type { AppState, AwardItem, Chore, Device, Icon, Kid, LedgerEntry, Reward, TeamGoal } from "../../shared/contract";
 
@@ -19,7 +19,7 @@ let bad = 0;
 
 const family = { name: "The Champs Crew", soundsOn: true, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone };
 
-// Shop items/equipped (newer contract) are not mocked: every kid owns nothing.
+// Shop items/equipped are not mocked (digital items are on hold): every kid owns nothing.
 let kids: Omit<Kid, "balance" | "weekEarned" | "weekByDay" | "items" | "equipped">[] =
   q.get("mockEmpty") === "1"
     ? []
@@ -32,15 +32,17 @@ let kids: Omit<Kid, "balance" | "weekEarned" | "weekByDay" | "items" | "equipped
 let chores: Chore[] = [
   ["Make bed", 10, "bed"], ["Feed the dog", 15, "dog"], ["Empty dishwasher", 20, "dishes"], ["Tidy room", 25, "broom"],
   ["Homework done", 30, "book"], ["Take out trash", 15, "trash"], ["Help with dinner", 25, "pot"], ["Kind act", 10, "heart"],
+  ["Brush teeth", 5, "🦷"], ["Swim practice", 20, "🏊"],
 ].map(([title, points, icon], i) => ({ id: "c" + i, title: title as string, points: points as number, kind: "earn" as const, icon: icon as Chore["icon"], active: true, sortOrder: i }));
 chores.push(
-  { id: "c8", title: "Not listening", points: 10, kind: "deduct", icon: "alert", active: true, sortOrder: 8 },
-  { id: "c9", title: "Screen time over", points: 15, kind: "deduct", icon: "clock", active: true, sortOrder: 9 },
+  { id: "c10", title: "Not listening", points: 10, kind: "deduct", icon: "alert", active: true, sortOrder: 10 },
+  { id: "c11", title: "Screen time over", points: 15, kind: "deduct", icon: "clock", active: true, sortOrder: 11 },
+  { id: "c12", title: "Yelling", points: 5, kind: "deduct", icon: "📣", active: true, sortOrder: 12 },
 );
 
 let rewards: Reward[] = [
   ["Pick movie night film", 300, "film"], ["Extra 30 min screen time", 400, "screen"], ["Ice cream trip", 600, "icecream"],
-  ["Stay up late", 750, "moon"], ["New Lego set", 2000, "lego"],
+  ["Stay up late", 750, "moon"], ["Donut run", 350, "🍩"], ["New Lego set", 2000, "lego"],
 ].map(([title, cost, icon], i) => ({ id: "r" + i, title: title as string, cost: cost as number, icon: icon as Reward["icon"], active: true, sortOrder: i }));
 
 const devices: Device[] = [{ id: "d1", name: "Living room TV", createdAt: now0 - 50 * H, lastSeenAt: now0 - 20_000 }];
@@ -60,12 +62,14 @@ let ledger: LedgerEntry[] = kids.length
 // make weekly numbers resemble the brief
 ledger.push(e("k2", 175, "Weekly chores", 50 * H), e("k3", 95, "Weekly chores", 50 * H), e("k1", 135, "Weekly chores", 50 * H));
 if (!kids.length) ledger = [];
+// `?mockItem=1`: one shop-purchase row so History/Home can be checked with kind "item" (shop itself is on hold).
+if (kids.length && q.get("mockItem") === "1") ledger.push({ ...e("k2", -25, "Bought Ball cap 🧢", 0.2 * H, "item"), itemId: "hat-cap" });
 
 type GoalRow = Omit<TeamGoal, "saved" | "byKid">;
 let goals: GoalRow[] = [];
 const contrib = (kidId: string, points: number, g: GoalRow, ago: number): LedgerEntry => ({ ...e(kidId, -points, "Team goal: " + g.title, ago, "goal"), goalId: g.id });
 if (kids.length && q.get("mockNoGoal") !== "1") {
-  const g: GoalRow = { id: "g1", title: "Trip to the zoo", icon: "star", target: 500, createdAt: now0 - 30 * H, completedAt: null };
+  const g: GoalRow = { id: "g1", title: "Trip to the zoo", icon: "🦁", target: 500, createdAt: now0 - 30 * H, completedAt: null };
   goals.push(g);
   ledger.push(contrib("k1", 60, g, 28 * H), contrib("k2", 50, g, 27 * H), contrib("k3", 25, g, 3 * H), contrib("k2", 40, g, 2 * H));
 }

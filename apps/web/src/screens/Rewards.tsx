@@ -4,7 +4,7 @@ import { ApiFailure, errorMessage } from "../api/client";
 import { useAppState, useRedeem, useStateMutation } from "../api/state";
 import { Avatar } from "../components/Avatar";
 import { ChoreIcon, UiIcon } from "../components/Icon";
-import { IconPicker, REWARD_ICON_ORDER } from "../components/IconPicker";
+import { IconPicker, REWARD_ICON_ORDER, useIconAuto } from "../components/IconPicker";
 import { TeamGoalSection } from "../components/TeamGoal";
 import { useToast } from "../components/Toast";
 import { ConfirmSheet, gradedPoints, Sheet, Stepper, Toggle, useSheetParam } from "../components/ui";
@@ -150,6 +150,7 @@ function RewardSheet({ open, reward, onClose }: { open: boolean; reward: Reward 
   );
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const auto = useIconAuto(reward !== null);
   const save = useStateMutation((d: RewardDraft) => {
     if (reward) return { path: `/rewards/${reward.id}`, method: "PATCH", body: d };
     const { active: _a, ...create } = d;
@@ -180,11 +181,24 @@ function RewardSheet({ open, reward, onClose }: { open: boolean; reward: Reward 
         <form onSubmit={submit} className="sheet__form">
           <label className="field">
             <span className="field__label">Title</span>
-            <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} maxLength={40} placeholder="Pizza night" />
+            <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value, icon: auto.iconFor(e.target.value, draft.icon) })} maxLength={40} placeholder="Pizza night" />
           </label>
           <div className="field">
             <span className="field__label">Icon</span>
-            <IconPicker value={draft.icon} onChange={(icon: Icon) => setDraft({ ...draft, icon })} prefer={REWARD_ICON_ORDER} />
+            <IconPicker
+              value={draft.icon}
+              text={draft.title}
+              fallback={REWARD_ICON_ORDER}
+              auto={!auto.manual}
+              onPick={(icon: Icon) => {
+                auto.setManual(true);
+                setDraft({ ...draft, icon });
+              }}
+              onAuto={(top) => {
+                auto.setManual(false);
+                if (top) setDraft({ ...draft, icon: top });
+              }}
+            />
           </div>
           <div className="grid-2">
             <div className="field">

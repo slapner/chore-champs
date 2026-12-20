@@ -828,6 +828,136 @@ ul {
   scrollbar-width: thin;
 }
 
+.icon-picker--suggest {
+  max-height: none;
+  overflow: visible;
+}
+
+.icon-picker--browse {
+  max-height: 216px;
+  margin-top: 10px;
+}
+
+/* Emoji used as a chore/reward/goal icon: same box as the drawn icons. */
+.emoji-glyph {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  overflow: visible;
+}
+
+.smart-icons__hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.smart-icons__spark {
+  margin-right: 4px;
+}
+
+.smart-icons__auto.is-on {
+  color: var(--ink);
+}
+
+.smart-icons__reauto {
+  padding: 4px;
+  margin: -4px;
+  font-size: 13px;
+  min-height: 24px;
+}
+
+.smart-icons__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  min-height: 36px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.smart-icons__chev {
+  display: inline-flex;
+  transform: rotate(90deg);
+  transition: transform 0.15s ease;
+}
+
+.smart-icons__chev.is-open {
+  transform: rotate(-90deg);
+}
+
+.emoji-browser {
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.emoji-browser .icon-choice {
+  background: var(--white);
+}
+
+.emoji-browser .icon-choice.is-on {
+  background: #dff2fc;
+}
+
+.input--search {
+  height: 46px;
+  background: var(--white);
+}
+
+.emoji-browser__tabs {
+  display: flex;
+  gap: 6px;
+  margin: 10px -12px 0;
+  padding: 2px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.emoji-browser__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.emoji-tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  border: 2px solid var(--line);
+  background: var(--white);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.emoji-tab.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+
 .icon-choice {
   height: 46px;
   border-radius: 14px;

@@ -1,4 +1,4 @@
-import type { Icon as IconKey } from "../../shared/contract";
+import { isIconKey, type Icon, type IconKey } from "../../shared/contract";
 
 /** Chore / reward icons (24×24, 2px round stroke, currentColor). Keys match ICONS in the contract. */
 export const CHORE_ICONS: Record<IconKey, string> = {
@@ -84,7 +84,24 @@ function Svg({ markup, size = 22, strokeWidth = 2, className, label }: Props & {
   );
 }
 
-export function ChoreIcon({ icon, ...p }: Props & { icon: IconKey }) {
+/** Emoji drawn as text in a size×size box so it lines up with the drawn icons. */
+export function EmojiGlyph({ emoji, size = 22, className, label }: { emoji: string; size?: number; className?: string; label?: string }) {
+  return (
+    <span
+      className={"emoji-glyph" + (className ? " " + className : "")}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.92) }}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    >
+      {emoji}
+    </span>
+  );
+}
+
+/** A chore / reward / goal icon: a drawn key (ICONS) or any emoji. */
+export function ChoreIcon({ icon, ...p }: Props & { icon: Icon }) {
+  if (!isIconKey(icon)) return icon ? <EmojiGlyph emoji={icon} size={p.size} className={p.className} label={p.label} /> : <Svg markup={CHORE_ICONS.star} {...p} />;
   return <Svg markup={CHORE_ICONS[icon] ?? CHORE_ICONS.star} {...p} />;
 }
 
