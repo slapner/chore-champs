@@ -7,19 +7,57 @@ import { ChoreIcon, UiIcon } from "../components/Icon";
 import { IconPicker, REWARD_ICON_ORDER, useIconAuto } from "../components/IconPicker";
 import { TeamGoalSection } from "../components/TeamGoal";
 import { useToast } from "../components/Toast";
-import { ConfirmSheet, gradedPoints, Sheet, Stepper, Toggle, useSheetParam } from "../components/ui";
+import { ConfirmSheet, gradedPoints, Segmented, Sheet, Stepper, Toggle, useSheetParam } from "../components/ui";
 import { fmtPts, possessive, signed } from "../lib/format";
 import { kidVars } from "../lib/kid";
 
 type RewardDraft = Pick<Reward, "title" | "cost" | "icon"> & { active: boolean };
 
+type RewardSort = "low" | "high" | "name" | "custom";
+const SORT_OPTIONS: { value: RewardSort; label: string }[] = [
+  { value: "low", label: "Lowest" },
+  { value: "high", label: "Highest" },
+  { value: "name", label: "A–Z" },
+  { value: "custom", label: "Added" },
+];
+const SORT_KEY = "cc.rewardSort";
+
+/** Sort choice, remembered on this phone. Default: points lowest to highest. */
+function useRewardSort(): [RewardSort, (s: RewardSort) => void] {
+  const [sort, setSort] = useState<RewardSort>(() => {
+    try {
+      const v = localStorage.getItem(SORT_KEY);
+      return SORT_OPTIONS.some((o) => o.value === v) ? (v as RewardSort) : "low";
+    } catch {
+      return "low";
+    }
+  });
+  const set = (s: RewardSort) => {
+    setSort(s);
+    try {
+      localStorage.setItem(SORT_KEY, s);
+    } catch {
+      /* private mode */
+    }
+  };
+  return [sort, set];
+}
+
+function compareRewards(sort: RewardSort) {
+  return (a: Reward, b: Reward) =>
+    Number(b.active) - Number(a.active) || // hidden rewards always last
+    (sort === "low" ? a.cost - b.cost : sort === "high" ? b.cost - a.cost : sort === "name" ? a.title.localeCompare(b.title, undefined, { sensitivity: "base" }) : 0) ||
+    a.sortOrder - b.sortOrder;
+}
+
 export function RewardsScreen() {
   const { data } = useAppState();
   const edit = useSheetParam("edit");
   const redeem = useSheetParam("redeem");
+  const [sort, setSort] = useRewardSort();
 
   if (!data) return null;
-  const rewards = [...data.rewards].sort((a, b) => Number(b.active) - Number(a.active) || a.sortOrder - b.sortOrder);
+  const rewards = [...data.rewards].sort(compareRewards(sort));
   const editing = edit.value === "new" ? null : (data.rewards.find((r) => r.id === edit.value) ?? null);
   const editOpen = edit.value === "new" || editing !== null;
   const redeemReward = data.rewards.find((r) => r.id === redeem.value) ?? null;
@@ -40,6 +78,13 @@ export function RewardsScreen() {
 
       <TeamGoalSection state={data} />
       {data.kids.length > 0 && <h2 className="h2 rewards__solo">Rewards for each kid</h2>}
+
+      {rewards.length > 1 && (
+        <div className="rewards__sort">
+          <span className="rewards__sort-label">Sort</span>
+          <Segmented value={sort} options={SORT_OPTIONS} onChange={setSort} label="Sort rewards" />
+        </div>
+      )}
 
       {rewards.length === 0 && <p className="muted-box">No rewards yet. Add something worth saving up for.</p>}
 

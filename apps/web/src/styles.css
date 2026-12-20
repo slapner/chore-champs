@@ -2775,3 +2775,8 @@ ul {
     animation: none;
   }
 }
+
+/* Rewards sort control */
+.rewards__sort { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; }
+.rewards__sort-label { font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
+.rewards__sort .segmented { flex: 1; }
